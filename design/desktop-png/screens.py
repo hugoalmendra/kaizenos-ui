@@ -94,7 +94,6 @@ SCREENS = [
     app('b8', 'Asset ready', 'B · Stage', "K.engage(); K.exchanges(8);"),
     app('b9', 'Funding readiness · ready to apply', 'B · Stage', TALK),
     app('b10', 'Time running low', 'B · Stage', ENGAGE + "K.low();"),
-    app('b11', 'Rail · collapsed to the mark', 'B · Stage', TALK + "K.shut(); K.narrow();"),
     app('b12', 'Cookie choices', 'B · Stage', ENGAGE + "window.KaisoConsent.open();"),
 
     # ── C · Plan and tokens ─────────────────────────────────────

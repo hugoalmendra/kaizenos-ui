@@ -28,18 +28,12 @@
   }
   body.active .krail { transform: none; }
 
-  .krail-head {
-    display: flex; align-items: center; gap: 9px; flex: 0 0 auto;
-    /* The brand mark is fixed at top-left and now lands inside the rail,
-       so the rail starts under it and the wordmark reads as its
-       masthead. Without this the collapse control sits behind the logo
-       and a collapsed rail cannot be opened again. */
-    padding: 58px 14px 10px; border-bottom: 0; justify-content: flex-end;
-  }
-  .krail-min { margin-left: auto; background: transparent; border: 0; cursor: pointer;
-    color: rgba(234, 227, 200, 0.4); font: inherit; font-size: 13px; line-height: 1; padding: 4px 2px;
-    transition: color 0.2s ease; }
-  .krail-min:hover { color: var(--gold-bright); }
+  /* The brand mark is fixed at top-left and lands inside the rail, so
+     the rail starts under it and the wordmark reads as its masthead.
+     On the rail itself rather than on a header, because there is no
+     header any more — nothing lived in it but a collapse control, and
+     the width is the app's decision rather than a thing to fiddle. */
+  .krail { padding-top: 58px; }
 
   .krail-list { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 10px 10px 16px;
     scrollbar-width: thin; scrollbar-color: rgba(200, 168, 78, 0.2) transparent; }
@@ -178,7 +172,6 @@
   /* Collapsed: rings only, names on hover via the title attribute. */
   body.rail-min .krow-main { display: none; }
   body.rail-min .krow { justify-content: center; padding: 10px 0; }
-  body.rail-min .krail-head { justify-content: center; padding: 58px 0 10px; }
 
   /* ─── The room the rail and the asset leave ─────────────
      Kaiso is left exactly as it was: full height of whatever space is
@@ -327,7 +320,10 @@
      rail is still announcing — a row flares when its asset lands, which
      is the same news the pill used to carry, in the place you are
      already watching. */
-  body.asset-open .kos-indicator,
+  /* The wheel indicator is NOT in this list any more. It was, when it
+     floated over the document; it lives in the rail now, the rail stays
+     up while an asset is open, and hiding it left a 58px hole in the
+     middle of the rail that read as spacing. */
   body.asset-open #ktoast,
   body.asset-open #kready,
   body.asset-open .caption,
@@ -383,7 +379,7 @@
     .krail { width: min(320px, 86vw); z-index: 45; transform: translateX(-100%); }
     body.active .krail { transform: translateX(-100%); }
     body.active.rail-out .krail { transform: none; }
-    .krail-head { padding-top: 20px; }
+    .krail { padding-top: 20px; }
     /* Nothing is beside anything: Kaiso and an opened asset each take
        the screen, and the drawer comes over the top of whichever. */
     body.active .stage, body.active .chat-window { left: 0; }

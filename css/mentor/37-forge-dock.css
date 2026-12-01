@@ -218,23 +218,61 @@
   body.asset-open.chat-open .fdock { bottom: 44vh; }
   body.asset-open.chat-open .chat-window { height: 44vh; }
 
-  /* Title and controls all sit left: the session HUD is right-aligned
-     and floats in this same band, so the right half is its. */
+  /* One band: identity at the left edge, the document's own actions and
+     the window's two controls at the right, close last. The session HUD
+     that used to claim the right half now lives in the rail, so the
+     corner is free for the control everyone looks for there. */
   .fdock-head {
     display: flex; align-items: center; gap: 10px; flex: 0 0 auto;
-    padding: 26px 20px 12px; border-bottom: 0;
+    padding: 22px 20px 12px; border-bottom: 0;
   }
+  .fdock-gap { flex: 1 1 auto; min-width: 12px; }
   .fdock-head .tm-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
     background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
   .fdock-title { font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase;
-    color: rgba(232, 200, 112, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    color: rgba(232, 200, 112, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 0 1 auto; min-width: 0; }
   .fdock-state { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
     color: rgba(234, 227, 200, 0.36); white-space: nowrap;
-    padding-left: 6px; margin-right: 2px; }
-  .fdock-act { background: transparent; border: 0; cursor: pointer; padding: 4px 6px;
-    color: rgba(234, 227, 200, 0.5); font: inherit; font-size: 14px; line-height: 1;
-    transition: color 0.2s ease; }
-  .fdock-act:hover { color: var(--gold-bright); }
+    padding-left: 6px; }
+
+  /* The document's Copy / Download row, hosted in the band. */
+  .fdock-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .fdock-tools:empty { display: none; }
+  .fdock-tools .exec-actions { margin: 0; gap: 8px; }
+  .fdock-tools .kbtn { font-size: 9px; padding: 8px 14px; }
+  .fdock-tools .kbtn.primary { font-size: 9px; padding: 8px 14px; }
+
+  /* The two window controls, fenced off from the document's actions by a
+     hairline so that closing is never mistaken for a thing you do to the
+     document. */
+  .fdock-ctl {
+    display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-left: 14px;
+  }
+  .fdock-ctl::before {
+    content: ''; width: 1px; height: 16px; margin-right: 12px; flex: 0 0 1px;
+    background: rgba(200, 168, 78, 0.18);
+  }
+  .fdock-tools:empty + .fdock-ctl { margin-left: 0; }
+  .fdock-tools:empty + .fdock-ctl::before { display: none; }
+  .fdock-act {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+    background: transparent; border: 1px solid transparent; cursor: pointer; padding: 0;
+    color: rgba(234, 227, 200, 0.5); font: inherit; font-size: 13px; line-height: 1;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .fdock-act:hover {
+    color: var(--gold-bright); background: rgba(200, 168, 78, 0.08);
+    border-color: rgba(200, 168, 78, 0.22);
+  }
+  .fdock-act-shut:hover {
+    color: #e8c870; background: rgba(200, 168, 78, 0.12);
+    border-color: rgba(200, 168, 78, 0.34);
+  }
+  .fdock-act:focus-visible { outline: 2px solid rgba(232, 200, 112, 0.6); outline-offset: 2px; }
+  .fdock-act .fda-in { display: none; }
+  body.fdock-read .fdock-act .fda-out { display: none; }
+  body.fdock-read .fdock-act .fda-in { display: block; }
 
   .fdock-stage {
     flex: 1 1 auto; overflow: auto; padding: 34px clamp(16px, 3vw, 40px) 0;
@@ -388,7 +426,16 @@
     body.active .ktoast, body.active .caption { left: 50%; }
     body.active .caption { width: min(720px, calc(100vw - 56px)); }
     .fdock { left: 0; border-left: 0; }
-    .fdock-head { padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-right: 68px; }
+    .fdock-head { padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-right: 68px; gap: 8px; }
+    /* The drawer button sits beyond this band's right edge, so the only
+       thing that gives way is the state word — the rail row for this
+       asset says it anyway. Copy / Download stay in the document here
+       (see placeActions in 24-forge-dock.js). */
+    .fdock-head .fdock-state { display: none; }
+    /* The wordmark lives in this exact corner, and on a phone the band
+       starts under it. A document filling the screen does not need the
+       product's name floating over its title — the drawer carries it. */
+    body.asset-open .brand { opacity: 0; transition: opacity 0.25s ease; }
     body.active .account-menu { left: 12px; width: min(296px, 80vw); z-index: 46; }
     body.fdock-read .krail-open { opacity: 0; pointer-events: none; }
     /* These were trimmed for a cramped top-right rail. The drawer is

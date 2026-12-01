@@ -53,13 +53,32 @@
     dock.className = 'fdock';
     dock.id = 'forgeDock';
     dock.setAttribute('aria-label', 'Open asset');
+    // One band, read left to right: what this is, then what you can do
+    // with it, then the two controls that act on the window itself. The
+    // close is last because it is the one you reach for without looking,
+    // and the far right corner is where every window in the world puts
+    // it. The panel's own Copy / Download row moves up into the middle
+    // slot when the asset opens, so there is one row of controls here
+    // instead of two stacked in different alignments.
     dock.innerHTML =
       '<div class="fdock-head">'
       + '<span class="tm-dot"></span>'
       + '<span class="fdock-title" id="fdockTitle">The Forge</span>'
       + '<span class="fdock-state" id="fdockState"></span>'
-      + '<button class="fdock-act" id="fdockRead" type="button" title="Read at full size" aria-label="Read at full size">&#10530;</button>'
-      + '<button class="fdock-act" id="fdockClose" type="button" title="Close" aria-label="Close this asset">&#10005;</button>'
+      + '<span class="fdock-gap"></span>'
+      + '<div class="fdock-tools" id="fdockTools"></div>'
+      + '<div class="fdock-ctl">'
+      + '<button class="fdock-act" id="fdockRead" type="button" title="Read at full size" aria-label="Read at full size">'
+      + '<svg class="fda-out" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg>'
+      // The same control going the other way, so the icon never claims
+      // to do what it has already done.
+      + '<svg class="fda-in" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M20 10h-6V4"/><path d="M4 14h6v6"/><path d="M14 10l6-6"/><path d="M10 14l-6 6"/></svg></button>'
+      + '<button class="fdock-act fdock-act-shut" id="fdockClose" type="button" title="Close" aria-label="Close this asset">'
+      + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'
+      + '<path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>'
+      + '</div>'
       + '</div>'
       + '<div class="fdock-stage" id="fdockStage"></div>';
 
@@ -86,6 +105,7 @@
 
     const titleEl = dock.querySelector('#fdockTitle');
     const stateEl = dock.querySelector('#fdockState');
+    const toolsEl = dock.querySelector('#fdockTools');
     const listEl = rail.querySelector('#krailList');
     const footEl = rail.querySelector('#krailFoot');
 
@@ -171,6 +191,10 @@
       secs.forEach((s) => s.classList.add('fsec'));
       live.push({
         cfg: a, panel, secs,
+        // The Copy / Download row. It belongs to the document, so it
+        // travels with it: up into the title band while the document is
+        // open, back into the panel when it is not.
+        actions: panel.querySelector('.exec-actions'),
         need: Math.max(1, parseInt(libItem && libItem.dataset.need, 10) || 5),
         shown: 0, wasReady: false, row: null,
       });
@@ -230,6 +254,28 @@
       }
     }
 
+    // Put an asset's action row back where it was authored, so nothing
+    // downstream — print, provenance, the edit pass — meets a panel
+    // whose buttons have gone missing.
+    function homeActions(o) {
+      if (!o.actions || o.actions.parentNode === o.panel) return;
+      const head = o.panel.querySelector('.kp-head');
+      o.panel.insertBefore(o.actions, head ? head.nextSibling : o.panel.firstChild);
+    }
+
+    // On a phone the band already carries the title and the drawer
+    // button, and three groups of controls on one line is none of them
+    // legible. There the document keeps its own Copy / Download row.
+    const tight = window.matchMedia('(max-width: 900px)');
+    function placeActions() {
+      live.forEach((o) => {
+        if (o.cfg.key !== active || tight.matches) { homeActions(o); return; }
+        if (o.actions && o.actions.parentNode !== toolsEl) toolsEl.appendChild(o.actions);
+      });
+    }
+    if (tight.addEventListener) tight.addEventListener('change', placeActions);
+    else if (tight.addListener) tight.addListener(placeActions);
+
     function focus(key) {
       const o = live.find((x) => x.cfg.key === key);
       if (!o) return;
@@ -243,6 +289,7 @@
       });
       titleEl.textContent = o.cfg.label;
       stateEl.textContent = stateWord(pctOf(o));
+      placeActions();
       docStage.scrollTop = 0;
       placeCursor(o);
       document.body.classList.add('asset-open');
@@ -257,6 +304,7 @@
       live.forEach((x) => {
         x.panel.classList.remove('fasset-on');
         x.row.classList.remove('active');
+        homeActions(x);
       });
       if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
     }
@@ -343,8 +391,13 @@
     // ── Controls ─────────────────────────────────────────────────
     railOpen.addEventListener('click', () => document.body.classList.toggle('rail-out'));
     railVeil.addEventListener('click', () => document.body.classList.remove('rail-out'));
-    dock.querySelector('#fdockRead').addEventListener('click', () => {
-      document.body.classList.toggle('fdock-read');
+    const readBtn = dock.querySelector('#fdockRead');
+    readBtn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('fdock-read');
+      const lbl = on ? 'Leave full size' : 'Read at full size';
+      readBtn.title = lbl;
+      readBtn.setAttribute('aria-label', lbl);
+      readBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     dock.querySelector('#fdockClose').addEventListener('click', closeAsset);
     veil.addEventListener('click', () => document.body.classList.remove('fdock-read'));

@@ -312,8 +312,13 @@
         + '<div class="ycf-cover-line"><b id="ycCoverDone">—</b><span id="ycCoverReq"></span></div>'
         + '<div class="yc-progress"><span id="ycCoverFill"></span></div>'
         + '</div>'
-        + groups().map((g) =>
-          '<div class="yc-section"><div class="yc-sec-name">' + esc(g.name) + '</div>'
+        + groups().map((g, gi) =>
+          '<div class="yc-section" data-sec="' + gi + '">'
+          + '<div class="yc-sec-head"><h4 class="yc-sec-name">' + esc(g.name) + '</h4>'
+          // Fifty questions is too many to hold in your head, so each
+          // section says where it stands on its own rather than making
+          // the founder infer it from one number at the top.
+          + '<span class="yc-sec-count" data-sec-count="' + gi + '"></span></div>'
           + g.fields.map(fieldHtml).join('') + '</div>').join('');
       wire();
       paintProgress();
@@ -380,13 +385,17 @@
     // denominator is every field on the tab you are looking at, and the
     // required ones are called out separately because they are the ones
     // that stop you submitting.
+    function isFilled(f) {
+      return f.type === 'record'
+        ? !!(window.KaisoYcVideo && window.KaisoYcVideo.get(f.record))
+        : !!String(valueOf(f).value).trim();
+    }
+
     function paintProgress() {
       const defs = allFields().filter((f) => f.id !== 'founder_video_script');
       let done = 0, reqAll = 0, reqDone = 0;
       defs.forEach((f) => {
-        const filled = f.type === 'record'
-          ? !!(window.KaisoYcVideo && window.KaisoYcVideo.get(f.record))
-          : !!String(valueOf(f).value).trim();
+        const filled = isFilled(f);
         if (filled) done += 1;
         if (f.required) { reqAll += 1; if (filled) reqDone += 1; }
       });
@@ -411,6 +420,16 @@
       }
       const cFill = document.getElementById('ycCoverFill');
       if (cFill) cFill.style.width = pct;
+
+      groups().forEach((g, gi) => {
+        const slot = fieldsEl.querySelector('[data-sec-count="' + gi + '"]');
+        if (!slot) return;
+        const fs = g.fields.filter((f) => f.id !== 'founder_video_script');
+        if (!fs.length) { slot.textContent = ''; return; }
+        const n = fs.filter(isFilled).length;
+        slot.textContent = n + '/' + fs.length;
+        slot.classList.toggle('all-in', n === fs.length);
+      });
     }
 
     function packToMarkdown() {

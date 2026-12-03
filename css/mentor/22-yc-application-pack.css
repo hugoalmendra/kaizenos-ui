@@ -1,92 +1,237 @@
-  /* ─── YC Application Pack ─────────────────────────────────── */
+  /* ─── The YC application ──────────────────────────────────
+     This screen is fifty questions long and it is read, not scanned.
+     It used to be fifty bordered, tinted cards, every piece of text on
+     them between 8px and 12px, and the helper sentences — YC's own
+     words, full sentences — set in uppercase. Uppercase is for two
+     words, not for "YC watches this before they read a word."
+     Nothing had any weight relative to anything else, so there was no
+     order to follow and nowhere for the eye to rest.
+
+     So: rows, not cards. A hairline between questions, air around
+     them, and a real size on the two things you actually read — the
+     question and your answer. Everything else steps back. */
+
+  /* ── The header above the questions ───────────────────── */
   .yc-actions {
     display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;
-    margin: -4px 0 16px;
+    margin: 4px 0 22px;
   }
-  .yc-actions .kbtn { font-size: 10px; padding: 10px 14px; }
-  .yc-fields { display: flex; flex-direction: column; gap: 12px; }
-  .yc-section { margin-bottom: 4px; }
-  .yc-sec-name {
-    font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase;
-    color: rgba(232, 200, 112, 0.65); margin: 0 0 10px;
-  }
-  .yc-field {
-    border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 14px; padding: 12px 14px;
-    background: rgba(200, 168, 78, 0.03);
-  }
-  .yc-field-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-  .yc-field-label {
-    flex: 1; font-size: 11px; font-weight: 600; line-height: 1.45; color: #f1e9cf;
-  }
-  .yc-field-label small {
-    display: block; font-size: 9px; font-weight: 500; letter-spacing: 0.06em;
-    text-transform: uppercase; color: rgba(234, 227, 200, 0.42); margin-top: 3px;
-  }
-  .yc-field-copy {
-    flex: 0 0 auto; font-size: 8px; padding: 6px 10px; letter-spacing: 0.12em;
-  }
-  .yc-field-value {
-    font-size: 12px; line-height: 1.58; color: rgba(234, 227, 200, 0.78);
-    white-space: pre-wrap; word-break: break-word;
-  }
-  .yc-field-value.empty { color: rgba(234, 227, 200, 0.45); font-style: italic; }
-  .yc-char-count {
-    margin-top: 6px; font-size: 9px; letter-spacing: 0.08em;
-    color: rgba(232, 200, 112, 0.55); text-align: right;
-  }
-  .yc-char-count.over { color: #e8a870; }
+  .yc-actions .kbtn { font-size: 10px; padding: 11px 16px; }
 
-  /* ─── Apply mode ─────────────────────────────────────────
-     YC has no API and no prefill, so the founder has to paste. What we
-     can remove is the leaving: the app narrows to a companion column
-     beside the YC tab, the answers sit in YC's own order, and a tapped
-     field stays ticked so it can be found again in one glance after
-     ten minutes in another window. */
   .yc-read-aloud {
-    margin: 0 0 14px; padding: 10px 13px; border-radius: 10px;
-    border: 1px solid rgba(200, 168, 78, 0.22);
-    background: rgba(200, 168, 78, 0.05);
-    font-size: 11.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.7);
+    margin: 0 0 16px; padding: 13px 16px; border-radius: 12px;
+    border: 1px solid rgba(200, 168, 78, 0.2);
+    background: rgba(200, 168, 78, 0.045);
+    font-size: 13px; line-height: 1.65; color: rgba(234, 227, 200, 0.68);
   }
   .yc-read-aloud b { color: var(--gold-bright); font-weight: 600; }
 
-  .yc-applybar { display: none; }
-  body.yc-apply .yc-applybar { display: block; margin-bottom: 14px; }
-  .yc-applybar-top { display: flex; align-items: center; gap: 9px; }
-  .yc-applybar-top .tm-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
-    background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
-  .yc-applybar-ttl { font-size: 10px; letter-spacing: 0.34em; text-transform: uppercase;
-    color: rgba(232, 200, 112, 0.85); }
-  .yc-progress-text { margin-left: auto; font-size: 9px; letter-spacing: 0.18em;
-    text-transform: uppercase; color: rgba(234, 227, 200, 0.4); white-space: nowrap; }
-  .yc-progress { height: 3px; border-radius: 999px; margin-top: 9px;
-    background: rgba(200, 168, 78, 0.14); overflow: hidden; }
-  .yc-progress span { display: block; height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, rgba(200,168,78,0.7), var(--gold-bright));
-    transition: width 0.4s cubic-bezier(0.2,0.7,0.2,1); }
-  .yc-applybar-note { margin: 9px 0 0; font-size: 10.5px; line-height: 1.5;
-    color: rgba(234, 227, 200, 0.4); }
+  .ycf-tabs {
+    display: flex; align-items: center; gap: 6px;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(200, 168, 78, 0.13);
+  }
+  .ycf-tab {
+    background: transparent; border: 1px solid transparent; border-radius: 9px;
+    padding: 8px 14px; cursor: pointer; font: inherit;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.46);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .ycf-tab:hover { color: rgba(234, 227, 200, 0.82); }
+  .ycf-tab.on {
+    color: var(--gold-bright); background: rgba(200, 168, 78, 0.09);
+    border-color: rgba(200, 168, 78, 0.28);
+  }
+  .ycf-tab:focus-visible { outline: 2px solid rgba(232, 200, 112, 0.6); outline-offset: 2px; }
+  .ycf-ver {
+    margin-left: auto; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.3);
+  }
+  /* The dock's own title band already says Winter 2027 two inches
+     above. Saying it twice is how a screen starts to feel noisy. */
+  body.surface-open .ycf-ver { display: none; }
 
-  /* A copied field steps back so the eye lands on what is left. */
-  .yc-field.done { opacity: 0.5; }
+  /* How much of YC's form is answered, said once before the first
+     question rather than only in apply mode at the bottom. */
+  .ycf-cover { margin: 20px 0 8px; }
+  .ycf-cover-line {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 10px;
+  }
+  .ycf-cover-line b {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.85);
+  }
+  .ycf-cover-line span { font-size: 11px; letter-spacing: 0.1em; }
+  .ycf-cover-line .ycf-gap { color: rgba(232, 168, 112, 0.85); }
+  .ycf-cover-line .ycf-ok { color: rgba(234, 227, 200, 0.4); }
+  .ycf-cover .yc-progress { margin-top: 0; }
+
+  /* ── Sections ─────────────────────────────────────────── */
+  .yc-fields { display: block; }
+  .yc-section { margin-top: 46px; }
+  .yc-section:first-of-type { margin-top: 30px; }
+  .yc-sec-head {
+    display: flex; align-items: baseline; gap: 14px;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(200, 168, 78, 0.2);
+  }
+  .yc-sec-name {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.9); margin: 0;
+  }
+  .yc-sec-count {
+    margin-left: auto; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.32); white-space: nowrap;
+  }
+  .yc-sec-count.all-in { color: rgba(232, 200, 112, 0.6); }
+
+  /* ── A question ───────────────────────────────────────── */
+  .yc-field {
+    padding: 24px 0 26px;
+    border-bottom: 1px solid rgba(200, 168, 78, 0.1);
+    border-radius: 0; background: none;
+  }
+  .yc-section .yc-field:last-child { border-bottom: 0; padding-bottom: 8px; }
+
+  .yc-field-head {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px; row-gap: 10px;
+    margin-bottom: 14px;
+  }
+  .yc-field-label {
+    flex: 1 1 100%; font-size: 14px; font-weight: 600; line-height: 1.5;
+    color: #f4ecd6;
+  }
+  /* YC's own helper text. Sentences, so: sentence case, readable size,
+     and room under the question rather than crammed against it. */
+  .yc-field-label small {
+    display: block; margin-top: 6px;
+    font-size: 12.5px; font-weight: 400; line-height: 1.55; letter-spacing: 0;
+    text-transform: none; color: rgba(234, 227, 200, 0.48);
+  }
+  .ycf-req { color: #e8a870; font-style: normal; font-weight: 700; margin-left: 4px; }
+
+  /* Where the answer came from. The question here is never "what does
+     it say", it is "did I write that, or did it" — which is a caption,
+     not a badge. It had a border and a pill and competed with the
+     answer for attention it does not deserve. */
+  .ycf-chip {
+    flex: 0 0 auto; padding: 0; border: 0; background: none; white-space: nowrap;
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.34);
+  }
+  .ycf-chip::before { content: '— '; opacity: 0.5; }
+  .ycf-chip-session, .ycf-chip-typed { color: rgba(232, 200, 112, 0.7); }
+  .ycf-chip-intake { color: rgba(234, 227, 200, 0.44); }
+  .ycf-chip-ask, .ycf-chip-record, .ycf-chip-empty { color: rgba(232, 168, 112, 0.72); }
+
+  .yc-field-copy {
+    flex: 0 0 auto; margin-left: auto;
+    font-size: 9px; padding: 7px 13px; letter-spacing: 0.14em;
+  }
+
+  /* ── The answer ───────────────────────────────────────── */
+  .ycf-area, .ycf-input, .ycf-select {
+    display: block; width: 100%; box-sizing: border-box;
+    background: rgba(8, 7, 12, 0.5);
+    border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 11px;
+    padding: 13px 15px; font: inherit; font-size: 14px; line-height: 1.65;
+    color: rgba(240, 233, 212, 0.92);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .ycf-area { resize: vertical; min-height: 86px; }
+  .ycf-area::placeholder, .ycf-input::placeholder { color: rgba(234, 227, 200, 0.26); font-style: italic; }
+  .ycf-area:focus, .ycf-input:focus, .ycf-select:focus {
+    outline: none; border-color: rgba(200, 168, 78, 0.46); background: rgba(8, 7, 12, 0.78);
+  }
+  /* A name is not 68 characters long. A box three times wider than
+     anything that will ever go in it reads as an unanswered question. */
+  .ycf-input { max-width: 46ch; }
+  .ycf-input[type="date"], .ycf-input[type="tel"] { max-width: 24ch; }
+  .ycf-select { max-width: 300px; cursor: pointer; }
+  .ycf-select option { background: #0a0910; color: #eae3c8; }
+
+  .ycf-note {
+    margin-top: 9px; font-size: 12.5px; line-height: 1.6;
+    color: rgba(234, 227, 200, 0.44);
+  }
+  .ycf-warn { color: rgba(232, 168, 112, 0.8); }
+
+  .yc-char-count {
+    margin-top: 8px; font-size: 10px; letter-spacing: 0.1em;
+    color: rgba(232, 200, 112, 0.5); text-align: right;
+  }
+  .yc-char-count.over { color: #e8a870; }
+  .yc-char-count.soft { color: rgba(234, 227, 200, 0.26); }
+
+  /* ── What YC will press on ────────────────────────────── */
+  /* Advice, not an alarm. It was a filled orange panel on half the
+     questions, which made the page look like a list of errors. */
+  .yc-push {
+    margin-top: 14px; padding: 0 0 0 13px;
+    border-left: 2px solid rgba(232, 168, 112, 0.35); background: none;
+    font-size: 12.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.5);
+  }
+  .yc-push b { color: rgba(232, 168, 112, 0.82); font-weight: 600; }
+
+  /* A required question with nothing in it is the only thing on this
+     page that can stop a submission, so it is the only thing that gets
+     a mark of its own — a rule in the margin, not a coloured box. */
+  .yc-field.is-req.is-empty { position: relative; }
+  .yc-field.is-req.is-empty::before {
+    content: ''; position: absolute; left: -16px; top: 24px; bottom: 26px; width: 2px;
+    border-radius: 2px; background: rgba(232, 168, 112, 0.45);
+  }
+
+  /* A copied question steps back so the eye lands on what is left. */
+  .yc-field.done { opacity: 0.45; }
   .yc-field.done .yc-field-label::before {
     content: '✓ '; color: var(--gold-bright); font-weight: 700;
   }
   .yc-field.done .yc-field-copy { border-color: rgba(200, 168, 78, 0.5); color: var(--gold-bright); }
 
-  .yc-char-count.soft { color: rgba(234, 227, 200, 0.28); }
-  .yc-push {
-    margin-top: 8px; padding: 8px 11px; border-radius: 9px;
-    border-left: 2px solid rgba(232, 168, 112, 0.5);
-    background: rgba(232, 168, 112, 0.05);
-    font-size: 11px; line-height: 1.55; color: rgba(234, 227, 200, 0.58);
+  /* ── A video row ──────────────────────────────────────── */
+  /* The one answer that is not text, so it does not pretend to be. */
+  .ycf-video {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    padding: 14px 16px; border-radius: 11px;
+    border: 1px dashed rgba(200, 168, 78, 0.26);
+    background: rgba(200, 168, 78, 0.035);
   }
-  .yc-push b { color: rgba(232, 168, 112, 0.9); font-weight: 600; }
+  .ycf-video .kbtn { font-size: 10px; padding: 9px 15px; }
+  .ycf-video small {
+    margin-left: auto; font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(234, 227, 200, 0.3);
+  }
+  .ycf-have { font-size: 13px; color: var(--gold-bright); }
+  .ycf-have::before { content: '● '; }
+  .ycf-none { font-size: 13px; color: rgba(232, 168, 112, 0.82); }
+  .ycf-none::before { content: '○ '; }
 
-  /* The column itself, for the fallback where the form is still a
-     modal panel. Scoped to the modal: the application normally opens
-     as a surface in the document region now, and these sizes would
-     shrink it back into a box. */
+  /* ── Apply mode ───────────────────────────────────────── */
+  /* YC has no API and no prefill, so the founder still has to paste.
+     What apply mode removes is the leaving: KaizenOS narrows to a
+     companion column they can park beside the YC tab, the answers sit
+     in YC's own order, and a tapped question stays ticked so it can be
+     found again in one glance after ten minutes in another window. */
+  .yc-applybar { display: none; }
+  body.yc-apply .yc-applybar { display: block; margin-bottom: 16px; }
+  .yc-applybar-top { display: flex; align-items: center; gap: 9px; }
+  .yc-applybar-top .tm-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
+    background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
+  .yc-applybar-ttl { font-size: 10px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.85); }
+  .yc-progress-text { margin-left: auto; font-size: 9.5px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: rgba(234, 227, 200, 0.42); white-space: nowrap; }
+  .yc-progress { height: 3px; border-radius: 999px; margin-top: 9px;
+    background: rgba(200, 168, 78, 0.14); overflow: hidden; }
+  .yc-progress span { display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(200,168,78,0.7), var(--gold-bright));
+    transition: width 0.4s cubic-bezier(0.2,0.7,0.2,1); }
+  .yc-applybar-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.55;
+    color: rgba(234, 227, 200, 0.42); }
+
+  /* The fallback where the form is still a modal panel. Scoped to the
+     modal: it normally opens as a surface in the document region now,
+     and these sizes would shrink it back into a box. */
   body.yc-apply .kmodal { justify-content: flex-start; padding: 0; }
   body.yc-apply .kmodal-backdrop { background: rgba(2, 2, 7, 0.55); backdrop-filter: none; }
   body.yc-apply .kmodal #panelYcApply {
@@ -98,205 +243,65 @@
   body.yc-apply .kmodal #panelYcApply .kp-note,
   body.yc-apply .kmodal #panelYcApply .yc-actions { display: none; }
   body.yc-apply .kmodal #panelYcApply .kp-head { margin-bottom: 12px; }
-
   @media (max-width: 900px) {
     body.yc-apply .kmodal #panelYcApply { width: 100vw; }
-  }
-
-  /* ─── The form, as YC asks it ─────────────────────────────
-     The pack stopped being a digest of what Kaiso could write and
-     became a mirror of the real form, so the fields are now inputs
-     rather than paragraphs: what Kaiso drafted is a starting value the
-     founder edits in place, and what nothing can derive is an empty
-     box that says so. */
-  .ycf-tabs {
-    display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
-    padding-bottom: 10px; border-bottom: 1px solid rgba(200, 168, 78, 0.13);
-  }
-  .ycf-tab {
-    background: transparent; border: 1px solid transparent; border-radius: 9px;
-    padding: 7px 13px; cursor: pointer; font: inherit;
-    font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: rgba(234, 227, 200, 0.46);
-    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  }
-  .ycf-tab:hover { color: rgba(234, 227, 200, 0.8); }
-  .ycf-tab.on {
-    color: var(--gold-bright); background: rgba(200, 168, 78, 0.09);
-    border-color: rgba(200, 168, 78, 0.28);
-  }
-  .ycf-ver {
-    margin-left: auto; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(234, 227, 200, 0.3);
-  }
-
-  /* YC's own asterisk. A required field that is empty is the only
-     thing on this screen that can stop a submission, so it is the only
-     thing that gets a colour of its own. */
-  .ycf-req { color: #e8a870; font-style: normal; font-weight: 700; margin-left: 4px; }
-  .yc-field.is-req.is-empty { border-color: rgba(232, 168, 112, 0.3); }
-  .yc-field.is-req.is-empty .yc-field-label { color: #f6ece0; }
-
-  /* Where the answer came from. The founder's question on this screen
-     is never "what does it say" — it is "did I write that, or did it".
-     The chip answers it without being read. */
-  .ycf-chip {
-    flex: 0 0 auto; align-self: center; white-space: nowrap;
-    padding: 4px 9px; border-radius: 999px;
-    border: 1px solid rgba(200, 168, 78, 0.18);
-    font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: rgba(234, 227, 200, 0.42);
-  }
-  .ycf-chip-session, .ycf-chip-typed {
-    color: rgba(232, 200, 112, 0.82); border-color: rgba(200, 168, 78, 0.34);
-    background: rgba(200, 168, 78, 0.07);
-  }
-  .ycf-chip-intake { color: rgba(234, 227, 200, 0.62); }
-  .ycf-chip-ask, .ycf-chip-record, .ycf-chip-empty {
-    color: rgba(232, 168, 112, 0.78); border-color: rgba(232, 168, 112, 0.3);
-    background: rgba(232, 168, 112, 0.05);
-  }
-
-  .ycf-area, .ycf-input, .ycf-select {
-    display: block; width: 100%; box-sizing: border-box;
-    background: rgba(8, 7, 12, 0.5);
-    border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 10px;
-    padding: 10px 12px; font: inherit; font-size: 12px; line-height: 1.58;
-    color: rgba(234, 227, 200, 0.88);
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-  .ycf-area { resize: vertical; min-height: 74px; }
-  .ycf-area::placeholder, .ycf-input::placeholder { color: rgba(234, 227, 200, 0.26); font-style: italic; }
-  .ycf-area:focus, .ycf-input:focus, .ycf-select:focus {
-    outline: none; border-color: rgba(200, 168, 78, 0.44); background: rgba(8, 7, 12, 0.76);
-  }
-  .ycf-select { max-width: 280px; cursor: pointer; }
-  .ycf-select option { background: #0a0910; color: #eae3c8; }
-
-  .ycf-note {
-    margin-top: 7px; font-size: 10.5px; line-height: 1.55;
-    color: rgba(234, 227, 200, 0.42);
-  }
-  .ycf-warn { color: rgba(232, 168, 112, 0.78); }
-
-  /* A video row is the one field that is not text, so it does not
-     pretend to be: no box to type in, just what exists and the button
-     that makes it. */
-  .ycf-video {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
-    padding: 11px 13px; border-radius: 10px;
-    border: 1px dashed rgba(200, 168, 78, 0.24);
-    background: rgba(200, 168, 78, 0.035);
-  }
-  .ycf-video .kbtn { font-size: 9px; padding: 8px 13px; }
-  .ycf-video small { margin-left: auto; font-size: 9px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: rgba(234, 227, 200, 0.3); }
-  .ycf-have { font-size: 11px; color: var(--gold-bright); }
-  .ycf-have::before { content: '● '; }
-  .ycf-none { font-size: 11px; color: rgba(232, 168, 112, 0.8); }
-  .ycf-none::before { content: '○ '; }
-
-  @media (max-width: 900px) {
-    .ycf-video small { margin-left: 0; width: 100%; }
-    .ycf-select { max-width: none; }
-  }
-
-  /* How much of YC's form is answered, said once at the top rather
-     than only in apply mode at the bottom. */
-  .ycf-cover { margin: 2px 0 6px; }
-  .ycf-cover-line {
-    display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;
-  }
-  .ycf-cover-line b {
-    font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(232, 200, 112, 0.82);
-  }
-  .ycf-cover-line span {
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-  }
-  .ycf-cover-line .ycf-gap { color: rgba(232, 168, 112, 0.82); }
-  .ycf-cover-line .ycf-ok { color: rgba(234, 227, 200, 0.4); }
-  .ycf-cover .yc-progress { margin-top: 0; }
-
-  @media (max-width: 560px) {
-    /* Right-aligned buttons that wrap stagger down the screen one per
-       line. At this width they are the only thing on the line anyway. */
-    .yc-actions { flex-direction: column; align-items: stretch; }
-    .yc-actions .kbtn { justify-content: center; }
-    .ycf-tabs { flex-wrap: wrap; }
-    .ycf-ver { margin-left: 0; width: 100%; }
-    /* The question gets the line. The chip and Copy follow it rather
-       than fighting it for the right-hand third. */
-    .yc-field-head { flex-wrap: wrap; row-gap: 9px; }
-    .yc-field-label { flex: 1 1 100%; }
-    .yc-field-head .ycf-chip, .yc-field-copy { align-self: center; }
   }
 
   /* ─── The application as a surface ────────────────────────
      Opened from the readiness card, it takes the document region
      whole: the rail on the left, the form filling everything right of
-     it. It stopped being a box floating over the session because it
-     is not something you read for a minute — it is the thing you sit
-     down and finish. */
+     it. It is not something you read for a minute — it is the thing
+     you sit down and finish. */
   .fdock-stage .kpanel.fsurface {
-    max-width: none; width: 100%;
-    padding-bottom: 60px;
+    max-width: none; width: 100%; padding-bottom: 72px;
   }
-  .fdock-stage .fsurface .kp-sub,
-  .fdock-stage .fsurface .yc-read-aloud { max-width: 78ch; }
+  .fdock-stage .fsurface .kp-sub {
+    font-size: 14px; line-height: 1.65; max-width: 76ch;
+  }
+  .fdock-stage .fsurface .yc-read-aloud { max-width: 76ch; }
+  .fdock-stage .fsurface .kp-note { max-width: 76ch; margin-top: 36px; }
 
-  /* Width is only worth taking if it is used. Past this point the
-     question moves to its own column and the answer gets the rest,
-     which is how a long form is meant to read — and stops a one-line
-     answer sitting in a box eighteen hundred pixels wide. */
-  @media (min-width: 1200px) {
+  /* Past this point the question moves into its own column and the
+     answer gets its own, which is how a long form is meant to read.
+     The answer column is capped at a sane measure: a page this wide
+     would otherwise run a line of text to a hundred characters, which
+     is the other way to make something unreadable. */
+  @media (min-width: 1180px) {
     body.surface-open .fdock-stage .yc-field {
-      display: grid; grid-template-columns: minmax(280px, 30%) 1fr;
-      column-gap: 26px; align-items: start; padding: 16px 18px;
+      display: grid; grid-template-columns: minmax(260px, 27%) minmax(0, 68ch);
+      column-gap: 40px; align-items: start; padding: 26px 0 28px;
     }
-    /* Question on its own line, then the provenance chip and Copy
-       side by side under it — stacked in a single file they read as
-       three separate things rather than one row of furniture. */
     body.surface-open .fdock-stage .yc-field-head {
-      grid-column: 1; flex-wrap: wrap; align-items: center;
-      gap: 8px; row-gap: 10px; margin-bottom: 0;
+      grid-column: 1; grid-row: 1; margin-bottom: 0;
     }
-    body.surface-open .fdock-stage .yc-field-label { flex: 1 1 100%; }
-    body.surface-open .fdock-stage .yc-field-head .ycf-chip,
-    body.surface-open .fdock-stage .yc-field-copy { align-self: center; }
-    body.surface-open .fdock-stage .yc-push { grid-column: 1; margin-top: 10px; }
+    body.surface-open .fdock-stage .yc-field-copy { margin-left: 0; }
+    body.surface-open .fdock-stage .yc-push { grid-column: 1; margin-top: 16px; }
     body.surface-open .fdock-stage .ycf-area,
     body.surface-open .fdock-stage .ycf-input,
     body.surface-open .fdock-stage .ycf-select,
     body.surface-open .fdock-stage .ycf-video { grid-column: 2; grid-row: 1; }
     body.surface-open .fdock-stage .ycf-note,
     body.surface-open .fdock-stage .yc-char-count { grid-column: 2; }
-    body.surface-open .fdock-stage .ycf-area { min-height: 96px; }
-    /* The answer column has room now, so the label can keep its full
-       question instead of being squeezed onto four lines. */
-    body.surface-open .fdock-stage .yc-field-label { font-size: 12px; }
+    body.surface-open .fdock-stage .ycf-area { min-height: 104px; }
+    body.surface-open .fdock-stage .yc-field.is-req.is-empty::before { left: -20px; }
     /* Right-aligned actions end up marooned at the far edge of a page
        this wide, a screen away from the text they belong to. */
     body.surface-open .fdock-stage .yc-actions { justify-content: flex-start; }
   }
 
-  /* ─── Apply mode, now that the form lives in the dock ─────
-     YC has no API and no prefill, so the founder still has to paste.
-     What apply mode removes is the leaving: KaizenOS narrows to a
-     companion column they can park beside the YC tab. */
+  /* Apply mode, now that the form lives in the dock. */
   body.yc-apply.surface-open .krail { transform: translateX(-100%); }
   body.yc-apply.surface-open .fdock {
     left: 0; width: min(480px, 100vw); border-right: 1px solid rgba(200, 168, 78, 0.16);
   }
-  body.yc-apply.surface-open .fdock-stage { padding: 20px 18px 0; }
+  body.yc-apply.surface-open .fdock-stage { padding: 20px 20px 0; }
   body.yc-apply.surface-open .fdock-stage .fsurface .kp-sub,
   body.yc-apply.surface-open .fdock-stage .fsurface .yc-read-aloud,
   body.yc-apply.surface-open .fdock-stage .fsurface .kp-note,
   body.yc-apply.surface-open .fdock-stage .fsurface .yc-actions { display: none; }
-  body.yc-apply.surface-open .fdock-stage .yc-field { display: block; padding: 12px 14px; }
-  body.yc-apply.surface-open .fdock-stage .yc-field-head {
-    flex-direction: row; align-items: flex-start; margin-bottom: 8px;
-  }
+  body.yc-apply.surface-open .fdock-stage .yc-field { display: block; padding: 20px 0 22px; }
+  body.yc-apply.surface-open .fdock-stage .yc-field-head { margin-bottom: 12px; }
+  body.yc-apply.surface-open .fdock-stage .yc-section { margin-top: 32px; }
   body.yc-apply.surface-open .stage,
   body.yc-apply.surface-open .chat-window { opacity: 0; pointer-events: none; }
   /* The rail slid out from under the wordmark and left it printing
@@ -305,3 +310,19 @@
   /* The apply bar already carries the count and the bar; two of them
      in a 480px column is one too many. */
   body.yc-apply.surface-open .ycf-cover { display: none; }
+
+  @media (max-width: 560px) {
+    /* Right-aligned buttons that wrap stagger down the screen one per
+       line. At this width they are the only thing on the line anyway. */
+    .yc-actions { flex-direction: column; align-items: stretch; margin-bottom: 18px; }
+    .yc-actions .kbtn { justify-content: center; }
+    .ycf-tabs { flex-wrap: wrap; }
+    .ycf-ver { margin-left: 0; width: 100%; margin-top: 6px; }
+    .yc-field { padding: 20px 0 22px; }
+    .yc-field-label { font-size: 13.5px; }
+    .ycf-area, .ycf-input, .ycf-select { font-size: 13.5px; }
+    .ycf-input, .ycf-select { max-width: none; }
+    .ycf-input[type="date"], .ycf-input[type="tel"] { max-width: 24ch; }
+    .ycf-video small { margin-left: 0; width: 100%; }
+    .yc-field.is-req.is-empty::before { left: -10px; }
+  }

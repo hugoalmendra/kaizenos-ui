@@ -130,6 +130,18 @@
     let answers = {};
     try { answers = JSON.parse(localStorage.getItem(ANSWER_KEY) || '{}') || {}; } catch (e) { answers = {}; }
 
+    // ── Which sections are open ─────────────────────────────────
+    // Only the founder's own toggles are written down. Everything else
+    // is decided fresh each render from whether the section still has
+    // blanks in it, so a form that was finished last week does not
+    // reopen eight empty accordions the next time it is looked at.
+    const OPEN_KEY = 'kaiso_yc_open';
+    let openState = {};
+    try { openState = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch (e) { openState = {}; }
+    function saveOpen() {
+      try { localStorage.setItem(OPEN_KEY, JSON.stringify(openState)); } catch (e) {}
+    }
+
     let saveT;
     function saveAnswers() {
       clearTimeout(saveT);
@@ -298,6 +310,7 @@
 
     function render() {
       ctx = buildCtx();
+      findFirstGap();
       fieldsEl.innerHTML =
         '<div class="ycf-tabs" role="tablist">'
         + '<button class="ycf-tab' + (which === 'application' ? ' on' : '') + '" type="button" data-tab="application" role="tab">Application</button>'
@@ -312,22 +325,64 @@
         + '<div class="ycf-cover-line"><b id="ycCoverDone">—</b><span id="ycCoverReq"></span></div>'
         + '<div class="yc-progress"><span id="ycCoverFill"></span></div>'
         + '</div>'
+        + '<div class="ycf-allbar"><button class="ycf-all" id="ycAllBtn" type="button"></button></div>'
+        // Fifty questions in one scroll is the thing that makes this
+        // screen feel like a tax return. Sections close, and what is
+        // open by default is what is unfinished: a founder opening this
+        // lands on the work that is left, not on the top of a list.
         + groups().map((g, gi) =>
-          '<div class="yc-section" data-sec="' + gi + '">'
-          + '<div class="yc-sec-head"><h4 class="yc-sec-name">' + esc(g.name) + '</h4>'
-          // Fifty questions is too many to hold in your head, so each
-          // section says where it stands on its own rather than making
-          // the founder infer it from one number at the top.
-          + '<span class="yc-sec-count" data-sec-count="' + gi + '"></span></div>'
-          + g.fields.map(fieldHtml).join('') + '</div>').join('');
+          '<details class="yc-section" data-sec="' + gi + '"'
+          + (sectionOpen(g, gi) ? ' open' : '') + '>'
+          + '<summary class="yc-sec-head">'
+          + '<svg class="yc-sec-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+          + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          + '<path d="M9 6l6 6-6 6"/></svg>'
+          + '<h4 class="yc-sec-name">' + esc(g.name) + '</h4>'
+          // Each section says where it stands on its own rather than
+          // making the founder infer it from one number at the top.
+          + '<span class="yc-sec-count" data-sec-count="' + gi + '"></span>'
+          + '</summary>'
+          + g.fields.map(fieldHtml).join('') + '</details>').join('');
       wire();
       paintProgress();
+    }
+
+    // One section is open: the first one that still wants something.
+    //
+    // Opening every unfinished section was the obvious rule and it is
+    // the wrong one — on a form this empty that is all of them, and the
+    // screen is exactly as long as it was before. Shut, the headers are
+    // a contents page: eight names, each saying what it still wants,
+    // all of it on one screen. The founder picks where to work instead
+    // of scrolling past fifty questions to find out.
+    //
+    // A founder's own toggle always wins, and is remembered.
+    // Settled once per render: every section asks for it, and the
+    // answer runs f.get() over the whole form to work it out.
+    let firstGap = -1;
+    function findFirstGap() {
+      const gs = groups();
+      firstGap = -1;
+      for (let i = 0; i < gs.length; i += 1) {
+        if (countable(gs[i].fields).some((f) => !isFilled(f))) { firstGap = i; return; }
+      }
+    }
+
+    function sectionOpen(g, gi) {
+      const k = which + ':' + g.name;
+      if (Object.prototype.hasOwnProperty.call(openState, k)) return !!openState[k];
+      return gi === firstGap;
+    }
+
+    function countable(fields) {
+      return fields.filter((f) => f.id !== 'founder_video_script');
     }
 
     function wire() {
       fieldsEl.querySelectorAll('.ycf-tab').forEach((b) => {
         b.addEventListener('click', () => { which = b.dataset.tab; render(); });
       });
+      wireSections();
       fieldsEl.querySelectorAll('[data-f]').forEach((el) => {
         const ev = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(ev, () => {
@@ -381,6 +436,40 @@
       });
     }
 
+    function wireSections() {
+      const gs = groups();
+      fieldsEl.querySelectorAll('.yc-section').forEach((d, gi) => {
+        d.addEventListener('toggle', () => {
+          if (!gs[gi]) return;
+          openState[which + ':' + gs[gi].name] = d.open;
+          saveOpen();
+          paintAllBtn();
+        });
+      });
+      const all = document.getElementById('ycAllBtn');
+      if (all) {
+        all.addEventListener('click', () => {
+          // One state for the whole form, so the button is never
+          // ambiguous: if anything is shut, this opens everything.
+          const want = !!fieldsEl.querySelector('.yc-section:not([open])');
+          fieldsEl.querySelectorAll('.yc-section').forEach((d, gi) => {
+            d.open = want;
+            if (gs[gi]) openState[which + ':' + gs[gi].name] = want;
+          });
+          saveOpen();
+          paintAllBtn();
+        });
+      }
+      paintAllBtn();
+    }
+
+    function paintAllBtn() {
+      const all = document.getElementById('ycAllBtn');
+      if (!all) return;
+      const shut = fieldsEl.querySelectorAll('.yc-section:not([open])').length;
+      all.textContent = shut ? 'Expand all' : 'Collapse all';
+    }
+
     // Coverage is counted against YC's form, not against ours: the
     // denominator is every field on the tab you are looking at, and the
     // required ones are called out separately because they are the ones
@@ -424,11 +513,16 @@
       groups().forEach((g, gi) => {
         const slot = fieldsEl.querySelector('[data-sec-count="' + gi + '"]');
         if (!slot) return;
-        const fs = g.fields.filter((f) => f.id !== 'founder_video_script');
+        const fs = countable(g.fields);
         if (!fs.length) { slot.textContent = ''; return; }
         const n = fs.filter(isFilled).length;
-        slot.textContent = n + '/' + fs.length;
-        slot.classList.toggle('all-in', n === fs.length);
+        const left = fs.length - n;
+        // Closed, the header is all there is, so it carries the whole
+        // story: how many are done and how many are still wanted.
+        slot.textContent = left
+          ? n + '/' + fs.length + ' · ' + left + ' left'
+          : fs.length + '/' + fs.length + ' done';
+        slot.classList.toggle('all-in', !left);
       });
     }
 

@@ -83,21 +83,24 @@
   }
   .yc-push b { color: rgba(232, 168, 112, 0.9); font-weight: 600; }
 
-  /* The column itself: the modal stops being a centred box. */
+  /* The column itself, for the fallback where the form is still a
+     modal panel. Scoped to the modal: the application normally opens
+     as a surface in the document region now, and these sizes would
+     shrink it back into a box. */
   body.yc-apply .kmodal { justify-content: flex-start; padding: 0; }
   body.yc-apply .kmodal-backdrop { background: rgba(2, 2, 7, 0.55); backdrop-filter: none; }
-  body.yc-apply #panelYcApply {
+  body.yc-apply .kmodal #panelYcApply {
     width: min(460px, 100vw); max-width: none; height: 100vh; max-height: none;
     border-radius: 0; border-top: 0; border-bottom: 0; border-left: 0;
     padding: 20px 20px 28px;
   }
-  body.yc-apply #panelYcApply .kp-sub,
-  body.yc-apply #panelYcApply .kp-note,
-  body.yc-apply #panelYcApply .yc-actions { display: none; }
-  body.yc-apply #panelYcApply .kp-head { margin-bottom: 12px; }
+  body.yc-apply .kmodal #panelYcApply .kp-sub,
+  body.yc-apply .kmodal #panelYcApply .kp-note,
+  body.yc-apply .kmodal #panelYcApply .yc-actions { display: none; }
+  body.yc-apply .kmodal #panelYcApply .kp-head { margin-bottom: 12px; }
 
   @media (max-width: 900px) {
-    body.yc-apply #panelYcApply { width: 100vw; }
+    body.yc-apply .kmodal #panelYcApply { width: 100vw; }
   }
 
   /* ─── The form, as YC asks it ─────────────────────────────
@@ -222,4 +225,83 @@
     .yc-actions .kbtn { justify-content: center; }
     .ycf-tabs { flex-wrap: wrap; }
     .ycf-ver { margin-left: 0; width: 100%; }
+    /* The question gets the line. The chip and Copy follow it rather
+       than fighting it for the right-hand third. */
+    .yc-field-head { flex-wrap: wrap; row-gap: 9px; }
+    .yc-field-label { flex: 1 1 100%; }
+    .yc-field-head .ycf-chip, .yc-field-copy { align-self: center; }
   }
+
+  /* ─── The application as a surface ────────────────────────
+     Opened from the readiness card, it takes the document region
+     whole: the rail on the left, the form filling everything right of
+     it. It stopped being a box floating over the session because it
+     is not something you read for a minute — it is the thing you sit
+     down and finish. */
+  .fdock-stage .kpanel.fsurface {
+    max-width: none; width: 100%;
+    padding-bottom: 60px;
+  }
+  .fdock-stage .fsurface .kp-sub,
+  .fdock-stage .fsurface .yc-read-aloud { max-width: 78ch; }
+
+  /* Width is only worth taking if it is used. Past this point the
+     question moves to its own column and the answer gets the rest,
+     which is how a long form is meant to read — and stops a one-line
+     answer sitting in a box eighteen hundred pixels wide. */
+  @media (min-width: 1200px) {
+    body.surface-open .fdock-stage .yc-field {
+      display: grid; grid-template-columns: minmax(280px, 30%) 1fr;
+      column-gap: 26px; align-items: start; padding: 16px 18px;
+    }
+    /* Question on its own line, then the provenance chip and Copy
+       side by side under it — stacked in a single file they read as
+       three separate things rather than one row of furniture. */
+    body.surface-open .fdock-stage .yc-field-head {
+      grid-column: 1; flex-wrap: wrap; align-items: center;
+      gap: 8px; row-gap: 10px; margin-bottom: 0;
+    }
+    body.surface-open .fdock-stage .yc-field-label { flex: 1 1 100%; }
+    body.surface-open .fdock-stage .yc-field-head .ycf-chip,
+    body.surface-open .fdock-stage .yc-field-copy { align-self: center; }
+    body.surface-open .fdock-stage .yc-push { grid-column: 1; margin-top: 10px; }
+    body.surface-open .fdock-stage .ycf-area,
+    body.surface-open .fdock-stage .ycf-input,
+    body.surface-open .fdock-stage .ycf-select,
+    body.surface-open .fdock-stage .ycf-video { grid-column: 2; grid-row: 1; }
+    body.surface-open .fdock-stage .ycf-note,
+    body.surface-open .fdock-stage .yc-char-count { grid-column: 2; }
+    body.surface-open .fdock-stage .ycf-area { min-height: 96px; }
+    /* The answer column has room now, so the label can keep its full
+       question instead of being squeezed onto four lines. */
+    body.surface-open .fdock-stage .yc-field-label { font-size: 12px; }
+    /* Right-aligned actions end up marooned at the far edge of a page
+       this wide, a screen away from the text they belong to. */
+    body.surface-open .fdock-stage .yc-actions { justify-content: flex-start; }
+  }
+
+  /* ─── Apply mode, now that the form lives in the dock ─────
+     YC has no API and no prefill, so the founder still has to paste.
+     What apply mode removes is the leaving: KaizenOS narrows to a
+     companion column they can park beside the YC tab. */
+  body.yc-apply.surface-open .krail { transform: translateX(-100%); }
+  body.yc-apply.surface-open .fdock {
+    left: 0; width: min(480px, 100vw); border-right: 1px solid rgba(200, 168, 78, 0.16);
+  }
+  body.yc-apply.surface-open .fdock-stage { padding: 20px 18px 0; }
+  body.yc-apply.surface-open .fdock-stage .fsurface .kp-sub,
+  body.yc-apply.surface-open .fdock-stage .fsurface .yc-read-aloud,
+  body.yc-apply.surface-open .fdock-stage .fsurface .kp-note,
+  body.yc-apply.surface-open .fdock-stage .fsurface .yc-actions { display: none; }
+  body.yc-apply.surface-open .fdock-stage .yc-field { display: block; padding: 12px 14px; }
+  body.yc-apply.surface-open .fdock-stage .yc-field-head {
+    flex-direction: row; align-items: flex-start; margin-bottom: 8px;
+  }
+  body.yc-apply.surface-open .stage,
+  body.yc-apply.surface-open .chat-window { opacity: 0; pointer-events: none; }
+  /* The rail slid out from under the wordmark and left it printing
+     over the title band. */
+  body.yc-apply.surface-open .brand { opacity: 0; transition: opacity 0.25s ease; }
+  /* The apply bar already carries the count and the bar; two of them
+     in a 480px column is one too many. */
+  body.yc-apply.surface-open .ycf-cover { display: none; }

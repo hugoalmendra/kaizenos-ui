@@ -201,6 +201,26 @@
     });
     if (!live.length) return;
 
+    // ── Surfaces ─────────────────────────────────────────────────
+    // A surface is a destination, not an asset: it takes the document
+    // region whole and has no row in the rail, because the rail is a
+    // list of things Kaiso is forging and this is not one of them. The
+    // YC application is the first — it is a form the founder works
+    // through, so it wants the width of the page and not a modal box
+    // floating over the session.
+    const SURFACES = {
+      yc: { panel: 'panelYcApply', label: 'YC Application', state: 'Winter 2027' },
+    };
+    const surfaces = {};
+    Object.keys(SURFACES).forEach((key) => {
+      const cfg = SURFACES[key];
+      const panel = document.getElementById(cfg.panel);
+      if (!panel) return;
+      panel.classList.add('fasset', 'fsurface');
+      docStage.appendChild(panel);
+      surfaces[key] = { cfg, panel };
+    });
+
     // Where the pen is. A document that is 60% built looks finished if
     // the unbuilt part is below the fold, so the boundary gets a marker
     // that travels with it and says plainly that more is coming.
@@ -283,6 +303,7 @@
       // document behind it.
       if (window.KaisoAccountPage) window.KaisoAccountPage.close();
       active = key;
+      closeSurfaces();
       live.forEach((x) => {
         x.panel.classList.toggle('fasset-on', x === o);
         x.row.classList.toggle('active', x === o);
@@ -300,7 +321,8 @@
     function closeAsset() {
       dismissed = true;
       active = null;
-      document.body.classList.remove('asset-open', 'fdock-read');
+      closeSurfaces();
+      document.body.classList.remove('asset-open', 'fdock-read', 'yc-apply');
       live.forEach((x) => {
         x.panel.classList.remove('fasset-on');
         x.row.classList.remove('active');
@@ -381,6 +403,40 @@
       return forging.length ? forging[0].cfg.key : live[live.length - 1].cfg.key;
     }
 
+    let openSurfaceKey = null;
+
+    function closeSurfaces() {
+      Object.keys(surfaces).forEach((k) => surfaces[k].panel.classList.remove('fasset-on'));
+      document.body.classList.remove('surface-open');
+      openSurfaceKey = null;
+    }
+
+    // Opening a surface is leaving whatever document was open: one
+    // thing at a time in the document region, the same as every asset.
+    function openSurface(key) {
+      const s = surfaces[key];
+      if (!s) return false;
+      if (window.KaisoAccountPage) window.KaisoAccountPage.close();
+      document.body.classList.add('shell-on');
+      dismissed = false;
+      active = null;
+      openSurfaceKey = key;
+      live.forEach((x) => {
+        x.panel.classList.remove('fasset-on');
+        x.row.classList.remove('active');
+        homeActions(x);
+      });
+      Object.keys(surfaces).forEach((k) => {
+        surfaces[k].panel.classList.toggle('fasset-on', k === key);
+      });
+      if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+      titleEl.textContent = s.cfg.label;
+      stateEl.textContent = s.cfg.state || '';
+      docStage.scrollTop = 0;
+      document.body.classList.add('asset-open', 'surface-open');
+      return true;
+    }
+
     function open(key) {
       document.body.classList.add('shell-on');
       dismissed = false;
@@ -419,6 +475,10 @@
       // The column shows itself once, on the first thing there is to
       // show. After that it is the user's: a close is respected and the
       // rail is how you come back.
+      if (openSurfaceKey) {
+        render();
+        return;
+      }
       if (exchanges === 1) {
         if (!dismissed) open();
       } else if (!userPicked && !dismissed && active) {
@@ -431,7 +491,12 @@
       render();
     });
 
-    window.KaisoForge = { open, close: closeAsset, focus, keys: live.map((o) => o.cfg.key) };
+    window.KaisoForge = {
+      open, close: closeAsset, focus, openSurface,
+      surface: () => openSurfaceKey,
+      keys: live.map((o) => o.cfg.key),
+      surfaces: Object.keys(surfaces),
+    };
 
     render();
   })();

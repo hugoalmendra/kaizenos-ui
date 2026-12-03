@@ -201,6 +201,15 @@
         window.KaisoForge.open(which);
         return;
       }
+      // The YC application is a form the founder works through, not an
+      // interruption to read: it takes the document region whole,
+      // beside the rail, rather than a box floating over the session.
+      if (which === 'yc' && window.KaisoForge && window.KaisoForge.openSurface
+          && window.KaisoForge.openSurface('yc')) {
+        closeModal();
+        if (window.kaisoYc) window.kaisoYc.render();
+        return;
+      }
       // Plan, documents, feedback and the account itself are sections of
       // the account page. Everything that still opens here is a genuine
       // interruption — the time banner's top-up, a restart prompt.

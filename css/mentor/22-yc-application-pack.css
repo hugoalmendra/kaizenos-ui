@@ -22,7 +22,7 @@
     margin: 0 0 16px; padding: 13px 16px; border-radius: 12px;
     border: 1px solid rgba(200, 168, 78, 0.2);
     background: rgba(200, 168, 78, 0.045);
-    font-size: 13px; line-height: 1.65; color: rgba(234, 227, 200, 0.68);
+    font-size: 14px; line-height: 1.7; color: rgba(234, 227, 200, 0.7);
   }
   .yc-read-aloud b { color: var(--gold-bright); font-weight: 600; }
 
@@ -33,7 +33,7 @@
   .ycf-tab {
     background: transparent; border: 1px solid transparent; border-radius: 9px;
     padding: 8px 14px; cursor: pointer; font: inherit;
-    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
     color: rgba(234, 227, 200, 0.46);
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
   }
@@ -66,23 +66,62 @@
   .ycf-cover-line .ycf-ok { color: rgba(234, 227, 200, 0.4); }
   .ycf-cover .yc-progress { margin-top: 0; }
 
+  /* Sits just above the first section, because it is a control for
+     the sections and not another line of the coverage strip. */
+  .ycf-allbar { display: flex; justify-content: flex-end; margin: 22px 0 -16px; }
+  .ycf-all {
+    background: none; border: 0; padding: 4px 2px; cursor: pointer; font: inherit;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.4);
+    transition: color 0.2s ease;
+  }
+  .ycf-all:hover { color: var(--gold-bright); }
+  .ycf-all:focus-visible { outline: 2px solid rgba(232, 200, 112, 0.6); outline-offset: 3px; border-radius: 4px; }
+
   /* ── Sections ─────────────────────────────────────────── */
   .yc-fields { display: block; }
-  .yc-section { margin-top: 46px; }
-  .yc-section:first-of-type { margin-top: 30px; }
+  /* Shut, the sections are a contents page and want to be a list: a
+     46px gutter between eight one-line rows pushes half of them off
+     the screen, which is the opposite of the point. The gutter is for
+     separating a section's questions from the next header, so only an
+     open section — and the row after it — gets one. */
+  .yc-section { margin-top: 2px; }
+  .yc-section[open],
+  .yc-section[open] + .yc-section { margin-top: 40px; }
+  .yc-section:first-of-type { margin-top: 24px; }
+  /* The section header is the control that opens it, so it is a
+     summary and not a heading with a button bolted beside it: the
+     whole row is the hit target and the keyboard gets it for free. */
   .yc-sec-head {
-    display: flex; align-items: baseline; gap: 14px;
-    padding-bottom: 12px; border-bottom: 1px solid rgba(200, 168, 78, 0.2);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+    padding: 12px 0 13px; cursor: pointer; list-style: none;
+    border-bottom: 1px solid rgba(200, 168, 78, 0.2);
+    transition: border-color 0.2s ease;
   }
+  .yc-sec-head::-webkit-details-marker { display: none; }
+  .yc-sec-head:hover { border-bottom-color: rgba(200, 168, 78, 0.4); }
+  .yc-sec-head:hover .yc-sec-name,
+  .yc-sec-head:hover .yc-sec-caret { color: var(--gold-bright); }
+  .yc-sec-head:focus-visible {
+    outline: 2px solid rgba(232, 200, 112, 0.6); outline-offset: 4px; border-radius: 4px;
+  }
+  .yc-sec-caret {
+    width: 15px; height: 15px; flex: 0 0 15px;
+    color: rgba(232, 200, 112, 0.55);
+    transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s ease;
+  }
+  .yc-section[open] > .yc-sec-head > .yc-sec-caret { transform: rotate(90deg); }
   .yc-sec-name {
-    font-size: 12px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
     color: rgba(232, 200, 112, 0.9); margin: 0;
+    transition: color 0.2s ease;
   }
+  /* Shut, the header is all there is, so it carries the whole story. */
   .yc-sec-count {
-    margin-left: auto; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: rgba(234, 227, 200, 0.32); white-space: nowrap;
+    margin-left: auto; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(232, 168, 112, 0.7); white-space: nowrap;
   }
-  .yc-sec-count.all-in { color: rgba(232, 200, 112, 0.6); }
+  .yc-sec-count.all-in { color: rgba(234, 227, 200, 0.3); }
 
   /* ── A question ───────────────────────────────────────── */
   .yc-field {
@@ -97,15 +136,15 @@
     margin-bottom: 14px;
   }
   .yc-field-label {
-    flex: 1 1 100%; font-size: 14px; font-weight: 600; line-height: 1.5;
+    flex: 1 1 100%; font-size: 15.5px; font-weight: 600; line-height: 1.45;
     color: #f4ecd6;
   }
   /* YC's own helper text. Sentences, so: sentence case, readable size,
      and room under the question rather than crammed against it. */
   .yc-field-label small {
     display: block; margin-top: 6px;
-    font-size: 12.5px; font-weight: 400; line-height: 1.55; letter-spacing: 0;
-    text-transform: none; color: rgba(234, 227, 200, 0.48);
+    font-size: 13.5px; font-weight: 400; line-height: 1.6; letter-spacing: 0;
+    text-transform: none; color: rgba(234, 227, 200, 0.5);
   }
   .ycf-req { color: #e8a870; font-style: normal; font-weight: 700; margin-left: 4px; }
 
@@ -115,8 +154,8 @@
      answer for attention it does not deserve. */
   .ycf-chip {
     flex: 0 0 auto; padding: 0; border: 0; background: none; white-space: nowrap;
-    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
-    color: rgba(234, 227, 200, 0.34);
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.36);
   }
   .ycf-chip::before { content: '— '; opacity: 0.5; }
   .ycf-chip-session, .ycf-chip-typed { color: rgba(232, 200, 112, 0.7); }
@@ -133,25 +172,25 @@
     display: block; width: 100%; box-sizing: border-box;
     background: rgba(8, 7, 12, 0.5);
     border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 11px;
-    padding: 13px 15px; font: inherit; font-size: 14px; line-height: 1.65;
+    padding: 14px 16px; font: inherit; font-size: 15px; line-height: 1.7;
     color: rgba(240, 233, 212, 0.92);
     transition: border-color 0.2s ease, background 0.2s ease;
   }
-  .ycf-area { resize: vertical; min-height: 86px; }
+  .ycf-area { resize: vertical; min-height: 92px; }
   .ycf-area::placeholder, .ycf-input::placeholder { color: rgba(234, 227, 200, 0.26); font-style: italic; }
   .ycf-area:focus, .ycf-input:focus, .ycf-select:focus {
     outline: none; border-color: rgba(200, 168, 78, 0.46); background: rgba(8, 7, 12, 0.78);
   }
   /* A name is not 68 characters long. A box three times wider than
      anything that will ever go in it reads as an unanswered question. */
-  .ycf-input { max-width: 46ch; }
+  .ycf-input { max-width: 44ch; }
   .ycf-input[type="date"], .ycf-input[type="tel"] { max-width: 24ch; }
   .ycf-select { max-width: 300px; cursor: pointer; }
   .ycf-select option { background: #0a0910; color: #eae3c8; }
 
   .ycf-note {
-    margin-top: 9px; font-size: 12.5px; line-height: 1.6;
-    color: rgba(234, 227, 200, 0.44);
+    margin-top: 9px; font-size: 13px; line-height: 1.6;
+    color: rgba(234, 227, 200, 0.46);
   }
   .ycf-warn { color: rgba(232, 168, 112, 0.8); }
 
@@ -168,7 +207,7 @@
   .yc-push {
     margin-top: 14px; padding: 0 0 0 13px;
     border-left: 2px solid rgba(232, 168, 112, 0.35); background: none;
-    font-size: 12.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.5);
+    font-size: 13px; line-height: 1.6; color: rgba(234, 227, 200, 0.52);
   }
   .yc-push b { color: rgba(232, 168, 112, 0.82); font-weight: 600; }
 
@@ -201,9 +240,9 @@
     margin-left: auto; font-size: 10px; letter-spacing: 0.14em;
     text-transform: uppercase; color: rgba(234, 227, 200, 0.3);
   }
-  .ycf-have { font-size: 13px; color: var(--gold-bright); }
+  .ycf-have { font-size: 14px; color: var(--gold-bright); }
   .ycf-have::before { content: '● '; }
-  .ycf-none { font-size: 13px; color: rgba(232, 168, 112, 0.82); }
+  .ycf-none { font-size: 14px; color: rgba(232, 168, 112, 0.82); }
   .ycf-none::before { content: '○ '; }
 
   /* ── Apply mode ───────────────────────────────────────── */
@@ -256,7 +295,7 @@
     max-width: none; width: 100%; padding-bottom: 72px;
   }
   .fdock-stage .fsurface .kp-sub {
-    font-size: 14px; line-height: 1.65; max-width: 76ch;
+    font-size: 15px; line-height: 1.7; max-width: 72ch;
   }
   .fdock-stage .fsurface .yc-read-aloud { max-width: 76ch; }
   .fdock-stage .fsurface .kp-note { max-width: 76ch; margin-top: 36px; }
@@ -268,8 +307,8 @@
      is the other way to make something unreadable. */
   @media (min-width: 1180px) {
     body.surface-open .fdock-stage .yc-field {
-      display: grid; grid-template-columns: minmax(260px, 27%) minmax(0, 68ch);
-      column-gap: 40px; align-items: start; padding: 26px 0 28px;
+      display: grid; grid-template-columns: minmax(270px, 28%) minmax(0, 64ch);
+      column-gap: 44px; align-items: start; padding: 26px 0 28px;
     }
     body.surface-open .fdock-stage .yc-field-head {
       grid-column: 1; grid-row: 1; margin-bottom: 0;
@@ -319,10 +358,17 @@
     .ycf-tabs { flex-wrap: wrap; }
     .ycf-ver { margin-left: 0; width: 100%; margin-top: 6px; }
     .yc-field { padding: 20px 0 22px; }
-    .yc-field-label { font-size: 13.5px; }
-    .ycf-area, .ycf-input, .ycf-select { font-size: 13.5px; }
+    .yc-field-label { font-size: 15px; }
+    .yc-field-label small { font-size: 13px; }
+    .ycf-area, .ycf-input, .ycf-select { font-size: 15px; }
+    .yc-sec-name { font-size: 12px; letter-spacing: 0.2em; }
+    .yc-sec-count { font-size: 10px; letter-spacing: 0.08em; }
     .ycf-input, .ycf-select { max-width: none; }
     .ycf-input[type="date"], .ycf-input[type="tel"] { max-width: 24ch; }
     .ycf-video small { margin-left: 0; width: 100%; }
     .yc-field.is-req.is-empty::before { left: -10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yc-sec-caret { transition: color 0.2s ease; }
   }

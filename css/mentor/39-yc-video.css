@@ -1,0 +1,151 @@
+  /* ─── The recorder ───────────────────────────────────────────
+     Two videos, made in the app rather than somewhere else and
+     uploaded later. It takes the whole screen because recording
+     yourself with the rest of the product visible behind the glass is
+     a worse take: the founder should be looking at the lens and the
+     prompter, and at nothing else. */
+  .ycvid {
+    /* Above the tour and the loader, below the consent gate: nothing
+       should cover a take, but nobody records before they have
+       answered the cookie question either. */
+    position: fixed; inset: 0; z-index: 96;
+    display: grid; place-items: center; padding: 22px;
+    background: rgba(3, 3, 10, 0.86);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .ycvid.on { opacity: 1; pointer-events: auto; }
+
+  .ycvid-box {
+    width: min(820px, 100%); max-height: calc(100vh - 44px); overflow: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 22px 22px 20px; border-radius: 20px;
+    border: 1px solid rgba(200, 168, 78, 0.22);
+    background: linear-gradient(180deg, rgba(14, 12, 20, 0.97), rgba(8, 7, 12, 0.97));
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+    scrollbar-width: thin; scrollbar-color: rgba(200, 168, 78, 0.22) transparent;
+  }
+
+  /* `hidden` loses to a button's own display rule, which is how a
+     Record button stayed on screen through a whole take. */
+  .ycvid [hidden] { display: none !important; }
+  /* The tour stands down while the camera is on. */
+  body.ycvid-open .tour-tip,
+  body.ycvid-open .tour-spot,
+  body.ycvid-open .tour-block { display: none !important; }
+
+  .ycvid-head { display: flex; align-items: center; gap: 10px; }
+  .ycvid-head .tm-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
+    background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
+  .ycvid-ttl { font-size: 10px; letter-spacing: 0.38em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.88); }
+  .ycvid-state { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.36); }
+  .ycvid-x { margin-left: auto; }
+  .ycvid-sub { margin: -4px 0 0; font-size: 11.5px; line-height: 1.6;
+    color: rgba(234, 227, 200, 0.55); }
+
+  /* ─ The picture ─ */
+  .ycvid-stage {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: #05050b; border: 1px solid rgba(200, 168, 78, 0.14);
+    aspect-ratio: 16 / 9;
+  }
+  .ycvid-v { display: block; width: 100%; height: 100%; object-fit: contain; background: #05050b; }
+  /* The camera is a mirror while you are looking at yourself, and not
+     a mirror once it is a recording you are watching back. */
+  .ycvid.recording .ycvid-v, .ycvid-v:not([controls]) { transform: scaleX(-1); }
+  .ycvid-v[controls] { transform: none; }
+
+  .ycvid-count {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: rgba(3, 3, 10, 0.6); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .ycvid-count.on { opacity: 1; }
+  .ycvid-count span {
+    font-size: 86px; font-weight: 700; color: var(--gold-bright);
+    text-shadow: 0 0 40px rgba(232, 200, 112, 0.5);
+    animation: ycvidBeat 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @keyframes ycvidBeat {
+    from { opacity: 0; transform: scale(1.5); }
+    40%  { opacity: 1; transform: scale(1); }
+    to   { opacity: 0.25; transform: scale(0.92); }
+  }
+
+  /* The clock is the whole point of recording in here rather than on a
+     phone: sixty seconds is the brief, and you cannot feel sixty
+     seconds while you are talking. */
+  .ycvid-timer {
+    position: absolute; left: 12px; bottom: 12px; right: 12px;
+    display: flex; align-items: center; gap: 10px; pointer-events: none;
+  }
+  /* Once there is a take, the clock has done its job and the video's
+     own controls want that strip. */
+  .ycvid-stage:has(.ycvid-v[controls]) .ycvid-timer { display: none; }
+  .ycvid-timer b {
+    order: 2; font-size: 11px; letter-spacing: 0.18em; font-weight: 600;
+    color: rgba(234, 227, 200, 0.8); font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  }
+  .ycvid-timer i {
+    order: 1; flex: 1; height: 3px; border-radius: 999px; width: 0%;
+    background: linear-gradient(90deg, rgba(200, 168, 78, 0.7), var(--gold-bright));
+    box-shadow: 0 0 12px rgba(232, 200, 112, 0.4);
+    transition: width 1s linear;
+  }
+  .ycvid.near .ycvid-timer i { background: linear-gradient(90deg, rgba(232, 168, 112, 0.7), #e8a870); }
+  .ycvid.near .ycvid-timer b { color: #e8a870; }
+  .ycvid.recording .ycvid-stage { border-color: rgba(232, 168, 112, 0.5); }
+
+  /* ─ The prompter ─
+     The script is already written and already timed, so it scrolls at
+     the pace of the take. Light text on a dark field, wide line
+     height, sitting directly under the lens. */
+  .ycvid-prompt {
+    height: 118px; overflow: hidden; position: relative;
+    border-radius: 12px; padding: 12px 16px;
+    border: 1px solid rgba(200, 168, 78, 0.16);
+    background: rgba(200, 168, 78, 0.04);
+  }
+  .ycvid-prompt::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10, 9, 14, 0), rgba(10, 9, 14, 0.92));
+  }
+  .ycvid-prompt-inner {
+    white-space: pre-wrap; font-size: 14px; line-height: 1.85;
+    color: rgba(240, 232, 208, 0.88); will-change: transform;
+  }
+
+  .ycvid-err {
+    padding: 10px 13px; border-radius: 10px;
+    border-left: 2px solid rgba(232, 168, 112, 0.6);
+    background: rgba(232, 168, 112, 0.07);
+    font-size: 11.5px; line-height: 1.6; color: rgba(240, 220, 200, 0.82);
+  }
+
+  .ycvid-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .ycvid-bar .kbtn { font-size: 10px; padding: 10px 16px; }
+  .ycvid-meta {
+    margin-left: auto; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.38); font-variant-numeric: tabular-nums;
+  }
+  .ycvid-foot { margin: 0; font-size: 10.5px; line-height: 1.55;
+    color: rgba(234, 227, 200, 0.34); }
+
+  @media (max-width: 900px) {
+    .ycvid { padding: 0; }
+    .ycvid-box { width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; border: 0;
+      padding: max(18px, env(safe-area-inset-top, 0px)) 16px 20px; }
+    .ycvid-prompt { height: 96px; }
+    .ycvid-meta { margin-left: 0; width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ycvid, .ycvid-count { transition: none; }
+    .ycvid-count span { animation: none; }
+    .ycvid-timer i { transition: none; }
+  }

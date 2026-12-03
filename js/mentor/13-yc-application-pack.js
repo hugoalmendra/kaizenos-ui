@@ -1,10 +1,25 @@
   // ─── YC Application Pack ─────────────────────────────────────
+  // This used to be a digest: six headings Kaiso could fill from the
+  // session, shown in an order of our own invention. It read well and
+  // it was dishonest, because a founder who worked through all of it
+  // still arrived at YC with two thirds of the form blank and no way
+  // to have known that from here.
+  //
+  // It is now a mirror of the real form. Every field YC asks for, in
+  // YC's sections and YC's order, from 26-yc-form-schema.js — the ones
+  // Kaiso can draft, the ones the intake already answered, the ones
+  // only the founder can type, and the two that need a camera. What we
+  // cannot fill shows as a hole, which is the only version of this
+  // screen that is any use the night before a deadline.
   (function ycApplicationPack() {
     const YC_APPLY_URL = 'https://www.ycombinator.com/apply';
-    const STORAGE_KEY = 'kaiso_yc_pack';
+    const PACK_KEY = 'kaiso_yc_pack';        // tier-B LLM draft, cached
+    const ANSWER_KEY = 'kaiso_yc_answers';   // what the founder typed here
 
     const fieldsEl = document.getElementById('ycFields');
     if (!fieldsEl) return;
+    const FORM = window.KaisoYcForm;
+    if (!FORM) return;
 
     const toast = document.getElementById('ktoast');
     let toastT;
@@ -54,7 +69,7 @@
 
     function scrapeExec() {
       const doc = document.getElementById('execPrintable');
-      if (!doc) return {};
+      if (!doc) return { traction: [], market: [] };
       const contact = doc.querySelector('.exec-foot-contact')?.textContent.trim() || '';
       const parts = contact.split('·').map((s) => s.trim());
       const urlPart = parts.find((s) => !s.includes('@') && /\.\w{2,}/.test(s))
@@ -83,7 +98,8 @@
 
     // YC asks for a one-minute founder video and almost nobody has one
     // ready on the day. This is a read-aloud script, timed, built from
-    // the same session the rest of the pack comes from.
+    // the same session the rest of the pack comes from — and it is what
+    // the teleprompter runs while the camera is on.
     function videoScript(e, userMsgs) {
       if (!e.company) return '(Keep talking with Kaiso — the script needs your own words)';
       const who = (e.team || '').split('.')[0].replace(/<[^>]*>/g, '').trim();
@@ -106,241 +122,356 @@
       ].join('\n');
     }
 
-    function buildYcPackTierA() {
-      const e = scrapeExec();
-      const userMsgs = getUserMessages();
-      const chatStory = userMsgs.join('\n\n');
-      const tractionText = e.traction.length
-        ? e.traction.join('; ')
-        : '(Add traction numbers on YC or keep talking with Kaiso)';
-      const revenueNote = e.traction.find((t) => /mrr|revenue|\$/i.test(t)) || '';
-      const progressNarrative = [
-        e.whyNow,
-        e.traction.length ? 'Traction: ' + e.traction.join('; ') : '',
-      ].filter(Boolean).join('\n\n');
+    // ── What the founder typed here ─────────────────────────────
+    // Credentials are never written down. A reviewer login is a thing
+    // you type into YC and forget, not a thing this prototype keeps in
+    // a browser store where the next person at the laptop can read it.
+    const NEVER_STORE = new Set(['product_login']);
+    let answers = {};
+    try { answers = JSON.parse(localStorage.getItem(ANSWER_KEY) || '{}') || {}; } catch (e) { answers = {}; }
 
-      const productDesc = [e.problem, e.solution].filter(Boolean).join('\n\n');
-      const whyYou = chatStory
-        || '(Kaiso needs more from your session — keep talking about why you\'re building this)';
-
-      return {
-        generatedAt: new Date().toISOString(),
-        source: 'tier-a',
-        sections: [
-          {
-            name: 'Company',
-            fields: [
-              { ycLabel: 'Company name', ycHint: 'Company section', value: e.company || '(Your company name)', source: e.company ? 'session' : 'empty' },
-              { ycLabel: 'Company URL', ycHint: 'Company section', value: e.companyUrl || '(Leave blank if none — better than a placeholder)', source: e.companyUrl ? 'session' : 'empty' },
-              { ycLabel: '50-character pitch', ycHint: 'Company section', value: truncate50(e.tagline), maxLen: 50, source: e.tagline ? 'session' : 'empty', pushback: 'If a stranger cannot repeat this back after one read, it is not done.' },
-              { ycLabel: 'What is your company going to make?', ycHint: 'Company section', value: productDesc || '(Describe your product on YC)', source: productDesc ? 'session' : 'empty', pushback: 'They will look for the verb. What does it do, not what it enables.' },
-              { ycLabel: 'Location', ycHint: 'Company section', value: '(Fill on YC — city where founders will be during the batch)', source: 'empty' },
-            ],
-          },
-          {
-            name: 'Progress',
-            fields: [
-              { ycLabel: 'How many active users or customers? Who is paying you the most?', ycHint: 'Progress · if "Are people using your product?" = Yes', value: tractionText, source: e.traction.length ? 'session' : 'empty', pushback: 'A small real number beats a large vague one. Name the biggest customer if you have one.' },
-              { ycLabel: 'Revenue (6-month table)', ycHint: 'Progress · if "Do you have revenue?" = Yes', value: revenueNote ? revenueNote + '\n\n(Enter monthly USD on YC — oldest month first, not cumulative)' : '(Enter monthly revenue on YC if applicable)', source: revenueNote ? 'session' : 'empty' },
-              { ycLabel: 'Growth narrative', ycHint: 'Progress · "Anything else regarding revenue or growth?"', value: progressNarrative || '(Share growth context on YC)', source: progressNarrative ? 'session' : 'empty' },
-            ],
-          },
-          {
-            name: 'Idea',
-            fields: [
-              { ycLabel: 'Why did you pick this idea?', ycHint: 'Idea section', value: whyYou, source: chatStory ? 'session' : 'empty', pushback: 'The strongest version is a thing that happened to you, with a date on it.' },
-              { ycLabel: 'Why now?', ycHint: 'Idea section', value: e.whyNow || '(Explain timing on YC)', source: e.whyNow ? 'session' : 'empty' },
-              { ycLabel: 'Competitors / alternatives', ycHint: 'Idea section', value: e.solution ? 'The incumbent way of doing this, and the spreadsheet people use instead. Our edge: ' + truncate50(e.tagline) : '(Describe alternatives on YC)', source: e.solution ? 'session' : 'empty', pushback: 'Saying you have no competitors reads as not having looked. Name the status quo.' },
-            ],
-          },
-          {
-            name: 'Founder profile',
-            fields: [
-              { ycLabel: 'Most impressive thing', ycHint: 'Founder bio · Accomplishments', value: e.team || '(Your strongest credential)', source: e.team ? 'session' : 'empty', pushback: 'It does not have to be about startups. It has to be hard and verifiable.' },
-              { ycLabel: 'Background & role', ycHint: 'Founder bio · Background', value: e.team || '(Your background on YC bio page)', source: e.team ? 'session' : 'empty' },
-            ],
-          },
-          {
-            name: 'Founder video · 60 seconds',
-            fields: [
-              { ycLabel: 'Script', ycHint: 'YC asks for a 1-minute founder video. Read this, do not perform it.',
-                value: videoScript(e, userMsgs), source: e.company ? 'session' : 'empty',
-                pushback: 'Shot on a phone, one take, good light, no slides. They are looking at you, not production value.' },
-            ],
-          },
-          {
-            name: 'Other',
-            fields: [
-              { ycLabel: 'Business model', ycHint: 'Context for YC reviewers', value: e.businessModel || '(Describe pricing on YC if asked)', source: e.businessModel ? 'session' : 'empty' },
-              { ycLabel: 'Fundraising / the ask', ycHint: 'Equity section context', value: e.ask || '(Fill equity and prior funding on YC)', source: e.ask ? 'session' : 'empty' },
-              { ycLabel: 'Batch preference', ycHint: 'Batch Preference section', value: 'Apply at ycombinator.com/apply for the current open batch.', source: 'session' },
-            ],
-          },
-        ],
-      };
+    let saveT;
+    function saveAnswers() {
+      clearTimeout(saveT);
+      saveT = setTimeout(() => {
+        const keep = {};
+        Object.keys(answers).forEach((k) => { if (!NEVER_STORE.has(k)) keep[k] = answers[k]; });
+        try { localStorage.setItem(ANSWER_KEY, JSON.stringify(keep)); } catch (e) {}
+      }, 300);
     }
 
     /*
      * Tier B — backend LLM extraction (when harness API is available):
      *   POST {cfg.apiUrl}/api/yc-pack
-     *   Body: { history: chatHistory[], exec: scrapeExec() }
-     *   Response: { sections: [{ name, fields: [{ ycLabel, ycHint, value, maxLen?, source }] }] }
-     * Cached in localStorage (kaiso_yc_pack) when successful.
+     *   Body: { history, exec }
+     *   Response: { values: { <fieldId>: "<draft>" } }
+     * Cached in localStorage (kaiso_yc_pack). A tier-B value is a
+     * better draft of a field the schema can already reach, never a new
+     * field: the form is YC's, not the model's.
      */
-    async function fetchYcPackFromApi() {
+    async function fetchDraftsFromApi() {
       const cfg = window.kaiso?.cfg;
       if (!cfg?.apiUrl) return null;
       try {
         const r = await fetch(cfg.apiUrl + '/api/yc-pack', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Dev-Principal': cfg.principal || '',
-          },
-          body: JSON.stringify({
-            history: window.kaiso.history?.() || [],
-            exec: scrapeExec(),
-          }),
+          headers: { 'Content-Type': 'application/json', 'X-Dev-Principal': cfg.principal || '' },
+          body: JSON.stringify({ history: window.kaiso.history?.() || [], exec: scrapeExec() }),
         });
         if (!r.ok) return null;
         const data = await r.json();
-        if (!data || !Array.isArray(data.sections)) return null;
-        data.source = 'tier-b';
-        data.generatedAt = data.generatedAt || new Date().toISOString();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) {}
-        return data;
-      } catch (err) {
-        return null;
-      }
+        const values = data && (data.values || data.fields);
+        if (!values || typeof values !== 'object') return null;
+        try { localStorage.setItem(PACK_KEY, JSON.stringify({ values, at: Date.now() })); } catch (e) {}
+        return values;
+      } catch (e) { return null; }
     }
 
-    let currentPack = null;
-
-    async function buildYcPack() {
-      const apiPack = await fetchYcPackFromApi();
-      if (apiPack) return apiPack;
+    function cachedDrafts() {
       try {
-        const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed?.source === 'tier-b' && Array.isArray(parsed.sections)) return parsed;
-        }
-      } catch (err) {}
-      return buildYcPackTierA();
+        const c = JSON.parse(localStorage.getItem(PACK_KEY) || 'null');
+        return c && c.values && typeof c.values === 'object' ? c.values : null;
+      } catch (e) { return null; }
     }
 
     function esc(s) {
-      return String(s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderYcPanel(pack) {
-      currentPack = pack;
-      if (!pack || !Array.isArray(pack.sections)) {
-        fieldsEl.innerHTML = '<p class="kp-sub">Unable to build application pack.</p>';
-        return;
-      }
-      fieldsEl.innerHTML = pack.sections.map((sec) => {
-        const fields = (sec.fields || []).map((f) => {
-          const empty = f.source === 'empty' || !f.value || String(f.value).startsWith('(');
-          // Only the 50-character pitch has a limit we can state as YC's.
-          // Everything else gets a length, which is information without
-          // being a claim about a form we do not control.
-          const lenHtml = f.maxLen
-            ? '<div class="yc-char-count' + (f.value.length > f.maxLen ? ' over' : '') + '">'
-              + f.value.length + ' / ' + f.maxLen + ' chars</div>'
-            : (empty ? '' : '<div class="yc-char-count soft">' + f.value.length + ' chars</div>');
-          const push = f.pushback
-            ? '<div class="yc-push"><b>They will press on this.</b> ' + esc(f.pushback) + '</div>'
-            : '';
-          return '<div class="yc-field' + (empty ? ' is-empty' : '') + '" data-yc-label="' + esc(f.ycLabel) + '">'
-            + '<div class="yc-field-head">'
-            + '<div class="yc-field-label">' + esc(f.ycLabel)
-            + (f.ycHint ? '<small>' + esc(f.ycHint) + '</small>' : '')
-            + '</div>'
-            + '<button class="kbtn yc-field-copy" type="button">Copy</button>'
-            + '</div>'
-            + '<div class="yc-field-value' + (empty ? ' empty' : '') + '">' + esc(f.value) + '</div>'
-            + lenHtml
-            + push
-            + '</div>';
-        }).join('');
-        return '<div class="yc-section"><div class="yc-sec-name">' + esc(sec.name) + '</div>' + fields + '</div>';
-      }).join('');
+    // ── Building the live form ──────────────────────────────────
+    let drafts = null;
+    let ctx = null;
+    let which = 'application';   // or 'profile'
 
+    function buildCtx() {
+      const exec = scrapeExec();
+      const chat = getUserMessages();
+      return { exec, chat, truncate50, videoScript: videoScript(exec, chat) };
+    }
+
+    function groups() {
+      return which === 'profile' ? FORM.PROFILE : FORM.APPLICATION;
+    }
+
+    function allFields() {
+      return groups().reduce((acc, g) => acc.concat(g.fields), []);
+    }
+
+    // The value shown, and where it came from. Typed beats drafted
+    // beats derived: the founder's own edit is never overwritten by a
+    // later pass of the model over the same session.
+    function valueOf(f) {
+      if (Object.prototype.hasOwnProperty.call(answers, f.id)) {
+        return { value: answers[f.id], from: 'typed' };
+      }
+      if (drafts && typeof drafts[f.id] === 'string' && drafts[f.id].trim()) {
+        return { value: drafts[f.id], from: 'session' };
+      }
+      let derived = '';
+      try { derived = f.get ? (f.get(ctx) || '') : ''; } catch (e) { derived = ''; }
+      return { value: derived, from: derived ? f.from : 'empty' };
+    }
+
+    const FROM_LABEL = {
+      session: 'From your session',
+      intake: 'From your intake',
+      typed: 'You wrote this',
+      ask: 'You fill this in',
+      record: 'Record it here',
+      empty: 'Nothing yet',
+    };
+
+    function videoRow(f) {
+      const got = window.KaisoYcVideo && window.KaisoYcVideo.get(f.record);
+      const state = got
+        ? '<span class="ycf-have">Recorded &middot; ' + esc(got.label) + '</span>'
+        : '<span class="ycf-none">Not recorded</span>';
+      return '<div class="ycf-video">'
+        + state
+        + '<button class="kbtn' + (got ? '' : ' primary') + ' ycf-rec" type="button" data-rec="' + esc(f.record) + '">'
+        + (got ? 'Record again' : 'Record now') + '</button>'
+        + (got ? '<button class="kbtn ycf-save" type="button" data-rec="' + esc(f.record) + '">Download for YC</button>' : '')
+        + '<small>' + esc(f.limit || '') + '</small>'
+        + '</div>';
+    }
+
+    function control(f, v) {
+      const id = 'ycf_' + f.id;
+      if (f.type === 'record') return videoRow(f);
+      if (f.type === 'yesno' || f.type === 'choice') {
+        const opts = f.type === 'yesno' ? ['Yes', 'No'] : (f.choices || []);
+        return '<select class="ycf-select" id="' + id + '" data-f="' + esc(f.id) + '">'
+          + '<option value="">&mdash;</option>'
+          + opts.map((o) => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('')
+          + '</select>';
+      }
+      if (f.type === 'long' || f.type === 'list') {
+        return '<textarea class="ycf-area" id="' + id + '" data-f="' + esc(f.id) + '" rows="4"'
+          + ' placeholder="' + esc(f.from === 'ask' ? 'Only you can answer this one.' : 'Keep talking with Kaiso, or write it here.') + '">'
+          + esc(v) + '</textarea>';
+      }
+      const type = f.type === 'tel' ? 'tel' : 'text';
+      return '<input class="ycf-input" id="' + id + '" data-f="' + esc(f.id) + '" type="' + type + '"'
+        + (f.type === 'date' ? ' placeholder="MM / DD / YYYY"' : '')
+        + ' value="' + esc(v) + '">';
+    }
+
+    function fieldHtml(f) {
+      const got = valueOf(f);
+      const v = got.value;
+      const empty = f.type === 'record'
+        ? !(window.KaisoYcVideo && window.KaisoYcVideo.get(f.record))
+        : !String(v).trim();
+      const chip = FROM_LABEL[got.from] || '';
+      let note = '';
+      try { note = typeof f.note === 'function' ? (f.note(ctx) || '') : ''; } catch (e) { note = ''; }
+
+      // A count earns its place where there is a cap to run into, or
+      // where the answer is long enough that its length is news. On a
+      // name it is noise.
+      const long = f.type === 'long' || f.type === 'list';
+      const len = f.max
+        ? '<div class="yc-char-count' + (String(v).length > f.max ? ' over' : '') + '">'
+          + String(v).length + ' / ' + f.max + ' chars</div>'
+        : (long && !empty
+          ? '<div class="yc-char-count soft">' + String(v).length + ' chars</div>' : '');
+
+      return '<div class="yc-field' + (empty ? ' is-empty' : '')
+        + (f.required ? ' is-req' : '') + '" data-yc-label="' + esc(f.label) + '" data-fid="' + esc(f.id) + '">'
+        + '<div class="yc-field-head">'
+        + '<div class="yc-field-label">' + esc(f.label)
+        + (f.required ? '<i class="ycf-req" title="Required by YC">*</i>' : '')
+        + (f.hint ? '<small>' + esc(f.hint) + '</small>' : '')
+        + '</div>'
+        + '<span class="ycf-chip ycf-chip-' + got.from + '">' + esc(chip) + '</span>'
+        + (f.type === 'record' ? '' : '<button class="kbtn yc-field-copy" type="button">Copy</button>')
+        + '</div>'
+        + control(f, v)
+        + (note ? '<div class="ycf-note">' + esc(note) + '</div>' : '')
+        + (NEVER_STORE.has(f.id) ? '<div class="ycf-note ycf-warn">Not saved anywhere &mdash; type it straight into YC.</div>' : '')
+        + len
+        + (f.pushback ? '<div class="yc-push"><b>They will press on this.</b> ' + esc(f.pushback) + '</div>' : '')
+        + '</div>';
+    }
+
+    function render() {
+      ctx = buildCtx();
+      fieldsEl.innerHTML =
+        '<div class="ycf-tabs" role="tablist">'
+        + '<button class="ycf-tab' + (which === 'application' ? ' on' : '') + '" type="button" data-tab="application" role="tab">Application</button>'
+        + '<button class="ycf-tab' + (which === 'profile' ? ' on' : '') + '" type="button" data-tab="profile" role="tab">Founder profile</button>'
+        + '<span class="ycf-ver">' + esc(FORM.version) + '</span>'
+        + '</div>'
+        // Said before the first field, because the question a founder
+        // arrives with is "how much of this is done" and the answer was
+        // previously only visible in apply mode, at the bottom of the
+        // screen, to someone already halfway through.
+        + '<div class="ycf-cover" id="ycCover">'
+        + '<div class="ycf-cover-line"><b id="ycCoverDone">—</b><span id="ycCoverReq"></span></div>'
+        + '<div class="yc-progress"><span id="ycCoverFill"></span></div>'
+        + '</div>'
+        + groups().map((g) =>
+          '<div class="yc-section"><div class="yc-sec-name">' + esc(g.name) + '</div>'
+          + g.fields.map(fieldHtml).join('') + '</div>').join('');
+      wire();
+      paintProgress();
+    }
+
+    function wire() {
+      fieldsEl.querySelectorAll('.ycf-tab').forEach((b) => {
+        b.addEventListener('click', () => { which = b.dataset.tab; render(); });
+      });
+      fieldsEl.querySelectorAll('[data-f]').forEach((el) => {
+        const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(ev, () => {
+          answers[el.dataset.f] = el.value;
+          saveAnswers();
+          const field = el.closest('.yc-field');
+          if (field) {
+            field.classList.toggle('is-empty', !el.value.trim());
+            const chip = field.querySelector('.ycf-chip');
+            if (chip && el.value.trim()) {
+              chip.className = 'ycf-chip ycf-chip-typed';
+              chip.textContent = FROM_LABEL.typed;
+            }
+            const def = allFields().find((f) => f.id === el.dataset.f);
+            const cc = field.querySelector('.yc-char-count');
+            if (cc && def && def.max) {
+              cc.textContent = el.value.length + ' / ' + def.max + ' chars';
+              cc.classList.toggle('over', el.value.length > def.max);
+            }
+          }
+          paintProgress();
+        });
+      });
       fieldsEl.querySelectorAll('.yc-field-copy').forEach((btn) => {
         btn.addEventListener('click', () => {
           const field = btn.closest('.yc-field');
-          const val = field?.querySelector('.yc-field-value')?.textContent || '';
-          const label = field?.dataset.ycLabel || 'field';
+          const input = field && field.querySelector('[data-f]');
+          const val = input ? input.value : '';
+          const label = (field && field.dataset.ycLabel) || 'field';
+          if (!val.trim()) { showToast('Nothing to copy yet'); return; }
           navigator.clipboard.writeText(val).then(() => {
             // Ticking the row is the whole trick: the founder is looking
             // at another tab most of the time and needs to find their
             // place again in one glance, not re-read the list.
             field.classList.add('done');
             btn.textContent = 'Copied';
-            paintProgress();
-            showToast('Copied — paste into YC\'s ' + label);
-          }).catch(() => showToast('Copy failed — select text manually'));
+            showToast('Copied — paste into YC\'s "' + label.slice(0, 48) + '"');
+          }).catch(() => showToast('Copy failed — select the text manually'));
         });
       });
-      paintProgress();
+      fieldsEl.querySelectorAll('.ycf-rec').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!window.KaisoYcVideo) { showToast('Recording is not available in this browser'); return; }
+          window.KaisoYcVideo.open(btn.dataset.rec, ctx.videoScript);
+        });
+      });
+      fieldsEl.querySelectorAll('.ycf-save').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (window.KaisoYcVideo) window.KaisoYcVideo.download(btn.dataset.rec);
+        });
+      });
     }
 
+    // Coverage is counted against YC's form, not against ours: the
+    // denominator is every field on the tab you are looking at, and the
+    // required ones are called out separately because they are the ones
+    // that stop you submitting.
     function paintProgress() {
-      const all = fieldsEl.querySelectorAll('.yc-field:not(.is-empty)');
-      const done = fieldsEl.querySelectorAll('.yc-field.done');
+      const defs = allFields().filter((f) => f.id !== 'founder_video_script');
+      let done = 0, reqAll = 0, reqDone = 0;
+      defs.forEach((f) => {
+        const filled = f.type === 'record'
+          ? !!(window.KaisoYcVideo && window.KaisoYcVideo.get(f.record))
+          : !!String(valueOf(f).value).trim();
+        if (filled) done += 1;
+        if (f.required) { reqAll += 1; if (filled) reqDone += 1; }
+      });
+      const pct = (defs.length ? (done / defs.length) * 100 : 0) + '%';
+      const text = done + ' of ' + defs.length + ' answered'
+        + (reqAll ? ' · ' + reqDone + '/' + reqAll + ' required' : '');
+
       const el = document.getElementById('ycProgressText');
-      if (el) el.textContent = done.length + ' of ' + all.length + ' copied';
+      if (el) el.textContent = text;
       const bar = document.getElementById('ycProgressFill');
-      if (bar) bar.style.width = (all.length ? (done.length / all.length) * 100 : 0) + '%';
+      if (bar) bar.style.width = pct;
+
+      const cDone = document.getElementById('ycCoverDone');
+      if (cDone) cDone.textContent = done + ' of ' + defs.length + ' answered';
+      const cReq = document.getElementById('ycCoverReq');
+      if (cReq) {
+        const gap = reqAll - reqDone;
+        cReq.textContent = !reqAll ? ''
+          : gap ? gap + (gap === 1 ? ' required field still blank' : ' required fields still blank')
+            : 'Every required field answered';
+        cReq.className = gap ? 'ycf-gap' : 'ycf-ok';
+      }
+      const cFill = document.getElementById('ycCoverFill');
+      if (cFill) cFill.style.width = pct;
     }
 
-    function packToMarkdown(pack) {
-      if (!pack) return '';
-      let md = '# YC Application Pack\n\nGenerated by Kaiso · ' + (pack.generatedAt || new Date().toISOString()) + '\n\n';
-      (pack.sections || []).forEach((sec) => {
-        md += '## ' + sec.name + '\n\n';
-        (sec.fields || []).forEach((f) => {
-          md += '### ' + f.ycLabel + '\n';
-          if (f.ycHint) md += '_' + f.ycHint + '_\n\n';
-          md += (f.value || '') + '\n\n';
+    function packToMarkdown() {
+      const stamp = new Date().toISOString();
+      let md = '# Y Combinator — ' + FORM.version + '\n\nPrepared with Kaiso · ' + stamp + '\n';
+      [['Application', FORM.APPLICATION], ['Founder profile', FORM.PROFILE]].forEach((pair) => {
+        md += '\n\n---\n\n# ' + pair[0] + '\n';
+        pair[1].forEach((g) => {
+          md += '\n## ' + g.name + '\n';
+          g.fields.forEach((f) => {
+            md += '\n### ' + f.label + (f.required ? ' *' : '') + '\n';
+            if (f.hint) md += '_' + f.hint + '_\n\n';
+            if (f.type === 'record') {
+              const vid = window.KaisoYcVideo && window.KaisoYcVideo.get(f.record);
+              md += vid
+                ? '[recorded in KaizenOS — ' + vid.label + '. Download it and upload to YC.]\n'
+                : '**NOT RECORDED** — ' + (f.limit || '') + '\n';
+              return;
+            }
+            md += (String(valueOf(f).value).trim() || '**BLANK**') + '\n';
+          });
         });
       });
-      md += '---\nApply at https://www.ycombinator.com/apply\n';
+      md += '\n---\nApply at ' + YC_APPLY_URL + '\n';
       return md;
     }
 
     function downloadMarkdown() {
-      if (!currentPack) return;
-      const co = scrapeExec().company || 'venture';
-      const safe = co.replace(/[^a-zA-Z0-9가-힣一-龯_-]/g, '_').slice(0, 30);
+      // Both tabs go in the file whichever one is on screen, because
+      // the thing being carried to the other tab is the application,
+      // not the view of it.
+      const keep = which;
+      const co = scrapeExec().company || FORM.intake().company_name || 'venture';
+      const safe = String(co).replace(/[^a-zA-Z0-9가-힣一-龯_-]/g, '_').slice(0, 30);
       const dateStr = new Date().toISOString().slice(0, 10);
-      const blob = new Blob([packToMarkdown(currentPack)], { type: 'text/markdown;charset=utf-8' });
+      const blob = new Blob([packToMarkdown()], { type: 'text/markdown;charset=utf-8' });
+      which = keep;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'kaiso_yc_pack_' + safe + '_' + dateStr + '.md';
+      a.download = 'yc_application_' + safe + '_' + dateStr + '.md';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Application pack downloaded');
+      showToast('Whole application downloaded, blanks marked');
     }
 
-    async function render() {
-      // Tier B goes out to the LLM, so this can sit for a few seconds.
+    async function refresh() {
       const loading = window.KaisoLoader
-        ? window.KaisoLoader.into(fieldsEl, 'Building your pack')
+        ? window.KaisoLoader.into(fieldsEl, 'Reading your session')
         : null;
       try {
-        const pack = await buildYcPack();
+        drafts = cachedDrafts();
         if (loading) loading.close();
-        renderYcPanel(pack);
-      } catch (err) {
+        render();                                  // paint from the session at once
+        const live = await fetchDraftsFromApi();   // then sharpen, if there is a backend
+        if (live) { drafts = live; render(); }
+      } catch (e) {
         if (loading) loading.close();
-        fieldsEl.innerHTML = '<p class="kp-sub">Could not build the pack just now. Try again in a moment.</p>';
+        if (!fieldsEl.children.length) {
+          fieldsEl.innerHTML = '<p class="kp-sub">Could not build the form just now. Try again in a moment.</p>';
+        }
       }
     }
 
@@ -356,18 +487,23 @@
       document.body.classList.add('yc-apply');
       window.open(YC_APPLY_URL, '_blank', 'noopener,noreferrer');
     }
-    function exitApplyMode() {
-      document.body.classList.remove('yc-apply');
-    }
+    function exitApplyMode() { document.body.classList.remove('yc-apply'); }
+
     document.getElementById('ycOpenApplyBtn')?.addEventListener('click', enterApplyMode);
     document.getElementById('ycExitApplyBtn')?.addEventListener('click', exitApplyMode);
     document.getElementById('ycDownloadMdBtn')?.addEventListener('click', downloadMarkdown);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && document.body.classList.contains('yc-apply')) exitApplyMode();
     });
+    // A finished recording changes two rows and the meter, so the
+    // screen says so rather than waiting to be reopened.
+    window.addEventListener('kaiso:yc-video', () => { if (ctx) render(); });
 
     window.kaisoYc = {
-      render, buildYcPack, packToMarkdown,
-      apply: enterApplyMode, exitApply: exitApplyMode,
+      render: refresh,
+      packToMarkdown,
+      apply: enterApplyMode,
+      exitApply: exitApplyMode,
+      answers: () => answers,
     };
   })();

@@ -99,3 +99,127 @@
   @media (max-width: 900px) {
     body.yc-apply #panelYcApply { width: 100vw; }
   }
+
+  /* ─── The form, as YC asks it ─────────────────────────────
+     The pack stopped being a digest of what Kaiso could write and
+     became a mirror of the real form, so the fields are now inputs
+     rather than paragraphs: what Kaiso drafted is a starting value the
+     founder edits in place, and what nothing can derive is an empty
+     box that says so. */
+  .ycf-tabs {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(200, 168, 78, 0.13);
+  }
+  .ycf-tab {
+    background: transparent; border: 1px solid transparent; border-radius: 9px;
+    padding: 7px 13px; cursor: pointer; font: inherit;
+    font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.46);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .ycf-tab:hover { color: rgba(234, 227, 200, 0.8); }
+  .ycf-tab.on {
+    color: var(--gold-bright); background: rgba(200, 168, 78, 0.09);
+    border-color: rgba(200, 168, 78, 0.28);
+  }
+  .ycf-ver {
+    margin-left: auto; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.3);
+  }
+
+  /* YC's own asterisk. A required field that is empty is the only
+     thing on this screen that can stop a submission, so it is the only
+     thing that gets a colour of its own. */
+  .ycf-req { color: #e8a870; font-style: normal; font-weight: 700; margin-left: 4px; }
+  .yc-field.is-req.is-empty { border-color: rgba(232, 168, 112, 0.3); }
+  .yc-field.is-req.is-empty .yc-field-label { color: #f6ece0; }
+
+  /* Where the answer came from. The founder's question on this screen
+     is never "what does it say" — it is "did I write that, or did it".
+     The chip answers it without being read. */
+  .ycf-chip {
+    flex: 0 0 auto; align-self: center; white-space: nowrap;
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(200, 168, 78, 0.18);
+    font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.42);
+  }
+  .ycf-chip-session, .ycf-chip-typed {
+    color: rgba(232, 200, 112, 0.82); border-color: rgba(200, 168, 78, 0.34);
+    background: rgba(200, 168, 78, 0.07);
+  }
+  .ycf-chip-intake { color: rgba(234, 227, 200, 0.62); }
+  .ycf-chip-ask, .ycf-chip-record, .ycf-chip-empty {
+    color: rgba(232, 168, 112, 0.78); border-color: rgba(232, 168, 112, 0.3);
+    background: rgba(232, 168, 112, 0.05);
+  }
+
+  .ycf-area, .ycf-input, .ycf-select {
+    display: block; width: 100%; box-sizing: border-box;
+    background: rgba(8, 7, 12, 0.5);
+    border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 10px;
+    padding: 10px 12px; font: inherit; font-size: 12px; line-height: 1.58;
+    color: rgba(234, 227, 200, 0.88);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .ycf-area { resize: vertical; min-height: 74px; }
+  .ycf-area::placeholder, .ycf-input::placeholder { color: rgba(234, 227, 200, 0.26); font-style: italic; }
+  .ycf-area:focus, .ycf-input:focus, .ycf-select:focus {
+    outline: none; border-color: rgba(200, 168, 78, 0.44); background: rgba(8, 7, 12, 0.76);
+  }
+  .ycf-select { max-width: 280px; cursor: pointer; }
+  .ycf-select option { background: #0a0910; color: #eae3c8; }
+
+  .ycf-note {
+    margin-top: 7px; font-size: 10.5px; line-height: 1.55;
+    color: rgba(234, 227, 200, 0.42);
+  }
+  .ycf-warn { color: rgba(232, 168, 112, 0.78); }
+
+  /* A video row is the one field that is not text, so it does not
+     pretend to be: no box to type in, just what exists and the button
+     that makes it. */
+  .ycf-video {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 11px 13px; border-radius: 10px;
+    border: 1px dashed rgba(200, 168, 78, 0.24);
+    background: rgba(200, 168, 78, 0.035);
+  }
+  .ycf-video .kbtn { font-size: 9px; padding: 8px 13px; }
+  .ycf-video small { margin-left: auto; font-size: 9px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(234, 227, 200, 0.3); }
+  .ycf-have { font-size: 11px; color: var(--gold-bright); }
+  .ycf-have::before { content: '● '; }
+  .ycf-none { font-size: 11px; color: rgba(232, 168, 112, 0.8); }
+  .ycf-none::before { content: '○ '; }
+
+  @media (max-width: 900px) {
+    .ycf-video small { margin-left: 0; width: 100%; }
+    .ycf-select { max-width: none; }
+  }
+
+  /* How much of YC's form is answered, said once at the top rather
+     than only in apply mode at the bottom. */
+  .ycf-cover { margin: 2px 0 6px; }
+  .ycf-cover-line {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;
+  }
+  .ycf-cover-line b {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.82);
+  }
+  .ycf-cover-line span {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .ycf-cover-line .ycf-gap { color: rgba(232, 168, 112, 0.82); }
+  .ycf-cover-line .ycf-ok { color: rgba(234, 227, 200, 0.4); }
+  .ycf-cover .yc-progress { margin-top: 0; }
+
+  @media (max-width: 560px) {
+    /* Right-aligned buttons that wrap stagger down the screen one per
+       line. At this width they are the only thing on the line anyway. */
+    .yc-actions { flex-direction: column; align-items: stretch; }
+    .yc-actions .kbtn { justify-content: center; }
+    .ycf-tabs { flex-wrap: wrap; }
+    .ycf-ver { margin-left: 0; width: 100%; }
+  }

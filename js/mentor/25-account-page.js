@@ -141,7 +141,15 @@
       mainEl.scrollTop = 0;
       // The sections render themselves on open; these are the hooks they
       // already expose for exactly that.
-      if (id === 'company' && window.KaisoCompany) window.KaisoCompany.open();
+      //
+      // Your Company has to be shut on the way out as well as opened on
+      // the way in. Its open() locks body scroll — it is a full-screen
+      // sheet everywhere else in the app — and leaving that lock on made
+      // every later section unreachable even once it was drawn.
+      if (window.KaisoCompany) {
+        if (id === 'company') window.KaisoCompany.open();
+        else window.KaisoCompany.close();
+      }
       if (id === 'account') window.dispatchEvent(new Event('kaiso:open-account'));
       if (id === 'plan') {
         window.dispatchEvent(new CustomEvent('kaiso:open-plan', { detail: { context: 'menu' } }));

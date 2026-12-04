@@ -78,7 +78,8 @@
   var beats = [];           // the answer key for this drill
   var slides = [];          // deck mode: the cloned slide cues
   var slideAt = 0;
-  var slideMarks = [];      // deck mode: seconds spent on each slide
+  var slideMarks = [];      // deck mode: seconds banked against each slide
+  var markAt = 0;           // deck mode: the clock at the last slide move
 
   var stream = null;
   var rec = null;
@@ -284,6 +285,7 @@
       + '<div class="kreh-err" hidden></div>'
       + '<div class="kreh-bar">'
       + '<button class="kbtn primary kreh-go" type="button">Start</button>'
+      + '<button class="kbtn kreh-back" type="button" hidden>Back</button>'
       + '<button class="kbtn kreh-next" type="button" hidden>Next slide</button>'
       + '<button class="kbtn kreh-stop" type="button" hidden>Done</button>'
       + '<button class="kbtn kreh-again" type="button" hidden>Again</button>'
@@ -300,6 +302,7 @@
     q('.kreh-go').addEventListener('click', start);
     q('.kreh-stop').addEventListener('click', stop);
     q('.kreh-next').addEventListener('click', nextSlide);
+    q('.kreh-back').addEventListener('click', prevSlide);
     q('.kreh-again').addEventListener('click', function () { setup(drillKey); });
     q('.kreh-cueopt').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-cue]');
@@ -322,11 +325,21 @@
         close();
         return;
       }
-      // Space advances the deck mid-run, the way a clicker does.
-      if (e.code === 'Space' && el.classList.contains('is-live') && drill.mode === 'deck') {
-        e.preventDefault();
-        nextSlide();
-      }
+      if (!el.classList.contains('is-live') || !drill || drill.mode !== 'deck') return;
+
+      // A button already under the finger takes Space itself. Without
+      // this the Next button both clicked and fired the handler, and
+      // one press jumped two slides.
+      var onBtn = e.target && e.target.closest && e.target.closest('button');
+
+      // What a presentation clicker sends, and what everybody's hands
+      // already know: arrows, page keys, space.
+      var fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown'
+        || (e.code === 'Space' && !onBtn);
+      var back = e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp';
+      if (!fwd && !back) return;
+      e.preventDefault();
+      goSlide(fwd ? 1 : -1);
     });
   }
 
@@ -394,6 +407,7 @@
     beats = beatsFor(key);
     slideAt = 0;
     slideMarks = [];
+    markAt = 0;
     heard = '';
     interim = '';
     elapsed = 0;
@@ -404,7 +418,8 @@
     q('.kreh-ttl').textContent = drill.mode === 'deck' ? 'Rehearse the deck' : 'Rehearse the pitch';
     q('.kreh-sub').textContent = drill.mode === 'deck'
       ? slides.length + ' slides · ' + clock(targetOf()) + ' target, about ' + drill.perSlide
-        + ' seconds a slide. Space or the button moves you on; Kaiso times each one.'
+        + ' seconds a slide. Arrow keys, space or the buttons move you through it, '
+        + 'forwards and back; Kaiso times each slide separately.'
       : 'Say the ' + drill.short + ' version out loud. Kaiso times it, listens for the beats '
         + 'you wrote, and grades it against the document.';
     q('.kreh-card').innerHTML = '';
@@ -418,6 +433,7 @@
     q('.kreh-go').textContent = drill.mode === 'deck' ? 'Start the run' : 'Start';
     q('.kreh-stop').hidden = true;
     q('.kreh-next').hidden = true;
+    q('.kreh-back').hidden = true;
     q('.kreh-again').hidden = true;
     paintDrills();
     paintCueOpt();
@@ -481,6 +497,7 @@
     elapsed = 0;
     slideAt = 0;
     slideMarks = [];
+    markAt = 0;
     paintCue();
     paintPips();
     paintMeter();
@@ -492,7 +509,8 @@
     q('.kreh-again').hidden = true;
     q('.kreh-stop').hidden = false;
     q('.kreh-next').hidden = drill.mode !== 'deck';
-    if (drill.mode === 'deck') q('.kreh-next').textContent = 'Next slide · 2 of ' + slides.length;
+    q('.kreh-back').hidden = drill.mode !== 'deck';
+    if (drill.mode === 'deck') paintMove();
 
     var cap = targetOf() * 2 + 15;   // nobody learns anything after this
     tick = setInterval(function () {
@@ -502,17 +520,43 @@
     }, 1000);
   }
 
-  function nextSlide() {
+  // Put the time just spent against the slide it was spent on. Called
+  // on every move and once more when the run ends, so the marks always
+  // sum to the elapsed clock however much the founder went back and
+  // forth.
+  function bankSlide() {
+    if (!drill || drill.mode !== 'deck') return;
+    var spent = Math.max(0, elapsed - markAt);
+    slideMarks[slideAt] = (slideMarks[slideAt] || 0) + spent;
+    markAt = elapsed;
+  }
+
+  function goSlide(dir) {
     if (!el.classList.contains('is-live') || drill.mode !== 'deck') return;
-    var spent = elapsed - slideMarks.reduce(function (a, b) { return a + b; }, 0);
-    slideMarks.push(Math.max(0, spent));
-    if (slideAt >= slides.length - 1) { stop(); return; }
-    slideAt += 1;
+    var to = slideAt + dir;
+    if (to < 0) return;                              // already at the first
+    if (to >= slides.length) { stop(); return; }     // forward off the end is done
+    bankSlide();
+    slideAt = to;
     paintCue();
     paintPips();
-    q('.kreh-next').textContent = slideAt >= slides.length - 1
-      ? 'Last slide · finish'
-      : 'Next slide · ' + (slideAt + 2) + ' of ' + slides.length;
+    paintMove();
+  }
+
+  function nextSlide() { goSlide(1); }
+  function prevSlide() { goSlide(-1); }
+
+  function paintMove() {
+    var next = q('.kreh-next');
+    var back = q('.kreh-back');
+    if (next) {
+      next.textContent = slideAt >= slides.length - 1
+        ? 'Last slide · finish'
+        : 'Next slide · ' + (slideAt + 2) + ' of ' + slides.length;
+    }
+    // Going back is only meaningful once there is something behind you,
+    // and a dead control is worse than a disabled one.
+    if (back) back.disabled = slideAt === 0;
   }
 
   function countdown(n) {
@@ -650,7 +694,7 @@
     var box = q('.kreh-pips');
     if (drill.mode !== 'deck') return;
     box.innerHTML = slides.map(function (s, i) {
-      var cls = i < slideAt ? 'done' : (i === slideAt ? 'now' : '');
+      var cls = i === slideAt ? 'now' : ((slideMarks[i] || i < slideAt) ? 'done' : '');
       return '<span class="' + cls + '" title="Slide ' + (i + 1) + '"></span>';
     }).join('');
   }
@@ -661,10 +705,7 @@
     tick = null;
     // The verdict is a reading task, not a presentation.
     dropFull();
-    if (drill.mode === 'deck' && slideMarks.length < slides.length) {
-      var spent = elapsed - slideMarks.reduce(function (a, b) { return a + b; }, 0);
-      slideMarks.push(Math.max(0, spent));
-    }
+    if (el.classList.contains('is-live')) bankSlide();
     stopRecog();
     meterStop();
     if (rec && rec.state !== 'inactive') rec.stop();
@@ -958,6 +999,7 @@
     state('Graded');
     q('.kreh-stop').hidden = true;
     q('.kreh-next').hidden = true;
+    q('.kreh-back').hidden = true;
     q('.kreh-again').hidden = false;
     q('.kreh-again').textContent = 'Run it again';
     phase('done');

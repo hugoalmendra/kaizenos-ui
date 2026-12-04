@@ -288,6 +288,9 @@
   /* ── Controls ────────────────────────────────────────────── */
   .kreh-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .kreh-audio { height: 30px; max-width: 240px; }
+  /* Back is there from the first slide so the row does not reflow the
+     moment you reach the second one — it is just not usable yet. */
+  .kreh-back:disabled { opacity: 0.28; pointer-events: none; }
   .kreh-meta {
     font-size: 10px; letter-spacing: 0.08em; color: rgba(234, 227, 200, 0.34);
     font-variant-numeric: tabular-nums; margin-left: auto;

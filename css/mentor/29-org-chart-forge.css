@@ -23,9 +23,17 @@
 
   /* the spine that drops from the founders into the functions */
   .org-spine { height: 22px; margin: 0 auto; width: 1px; background: rgba(200, 168, 78, 0.28); }
+  /* The rail has to reach from the centre of the first branch column
+     to the centre of the last, so its width is the geometry of the row
+     below it and not a number. With three equal columns and a 14px gap
+     that is (2W + 2g) / 3 — 620px was that figure worked out once for a
+     1000px sheet, and it stopped being true the moment the document
+     was given the whole region: the rail stayed put while the columns
+     moved out from under it, leaving the outer two drops hanging off
+     nothing. */
   .org-rail {
     height: 1px; background: rgba(200, 168, 78, 0.28);
-    margin: 0 auto; width: min(100%, 620px);
+    margin: 0 auto; width: calc((200% + 28px) / 3);
   }
   .org-branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 0; }
   .org-branch { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }

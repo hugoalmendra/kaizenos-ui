@@ -283,11 +283,53 @@
 
   /* Panels out of the modal keep their content styling, lose the box. */
   .fdock-stage .kpanel {
-    display: none; position: static; width: 100%; max-width: 1000px; margin: 0 auto;
+    display: none; position: static; width: 100%; max-width: none; margin: 0;
     max-height: none; overflow: visible; background: none; border: 0; border-radius: 0;
     padding: 0; box-shadow: none; animation: none;
   }
   .fdock-stage .kpanel.fasset-on { display: block; }
+
+  /* ─── A document is the page, not a card on it ───────────
+     Every forged asset was a 1000px sheet with a hairline and a 16px
+     radius, floated in the middle of a region half again as wide. Two
+     frames around the same thing: the dock already has edges, a title
+     band and a close — a second rounded border inside it says nothing
+     the first did not, and costs the document a third of the room.
+     So the sheet goes and the document takes the region. The stage's
+     own padding is the margin, which is why the bands give up their
+     horizontal padding here: left to stand, it would sit inside the
+     stage's inset and read as indented rather than full width.
+     The deck keeps its slide cards. Those are not a container around
+     the document — they are what a deck is. */
+  .fdock-stage .exec-doc,
+  .fdock-stage .org-doc,
+  .fdock-stage .brand-doc,
+  .fdock-stage .pitch-doc,
+  .fdock-stage .land-doc {
+    border: 0; border-radius: 0;
+  }
+  .fdock-stage .org-doc,
+  .fdock-stage .brand-doc,
+  .fdock-stage .pitch-doc,
+  .fdock-stage .land-doc { background: none; }
+  /* The exec keeps its wash — an accent at the head of the page, not a
+     tint marking out a card. */
+  .fdock-stage .exec-doc {
+    background: radial-gradient(120% 60% at 50% 0%, rgba(120, 90, 160, 0.12), transparent 60%);
+    padding-left: 0; padding-right: 0;
+  }
+  .fdock-stage .org-doc > *,
+  .fdock-stage .brand-doc > *,
+  .fdock-stage .pitch-doc > *,
+  .fdock-stage .land-doc > * { padding-left: 0; padding-right: 0; }
+
+  /* The one measure kept, and only on the elevator pitch: this is
+     copy the founder reads off the screen out loud, and a line 140
+     characters long is one you lose your place in halfway through.
+     It is a text column on a full-width page, set from the left edge
+     rather than centred — a measure, which is typography, and not a
+     box, which is the thing that just went. */
+  .fdock-stage .pitch-body { max-width: 86ch; }
   .fdock-stage .kp-head { display: none; }
   /* The ask bar cancels .kpanel's 24px padding with a negative offset;
      in here the panel has none, so it would float off the floor. */

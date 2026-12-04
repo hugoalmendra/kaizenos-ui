@@ -30,7 +30,12 @@
     color: var(--gold-bright); margin: 0 0 10px;
   }
   .land-body { font-size: 13px; line-height: 1.6; color: rgba(234, 227, 200, 0.78); margin: 0; }
-  .land-feats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px; }
+  /* Four segments in three fixed columns is three and an orphan at
+     every width. Let the row count follow the room. */
+  .land-feats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px; margin-top: 4px;
+  }
   .land-feat {
     border: 1px solid rgba(200, 168, 78, 0.14); border-radius: 12px; padding: 12px;
     background: rgba(200, 168, 78, 0.04);

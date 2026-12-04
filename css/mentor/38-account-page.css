@@ -78,12 +78,25 @@
      stretch rather than fill, so the measure is held near what they
      were composed for; only the two that are genuinely wide get more. */
   .kacct-pane {
-    display: none; position: static; width: 100%; max-width: 660px; margin: 0 auto;
+    position: static; width: 100%; max-width: 660px; margin: 0 auto;
     max-height: none; overflow: visible; background: none; border: 0; border-radius: 0;
     padding: 0; box-shadow: none; animation: none; inset: auto;
     opacity: 1; pointer-events: auto; transform: none;
   }
-  .kacct-pane.on { display: block; }
+  /* Which section is showing is the page's decision, and it has to beat
+     whatever the panel says about itself.
+     `.kacct-pane { display: none }` did not: the company surface is a
+     full-screen sheet elsewhere in the app and carries `.co-surface.open
+     { display: flex }`, two classes against one, so it stayed on screen
+     after you navigated away from it — 4,913px of it, above whichever
+     section you had just asked for. The section did open. It was simply
+     a screenful of nothing and five thousand pixels of scrolling away,
+     with the body scroll locked by the sheet on top of that.
+     A panel moved in here is a section of this page and nothing else, so
+     the rule that hides it is written to win. */
+  .kacct-main > .kacct-pane { display: none; }
+  .kacct-main > .kacct-pane.on { display: block; }
+  .kacct-main > #companySurface.kacct-pane.on { display: flex; }
   .kacct-main .kp-head { display: none; }
   /* The company surface is its own full-screen sheet; in here it is a
      section like any other, and the page already has a title bar. */

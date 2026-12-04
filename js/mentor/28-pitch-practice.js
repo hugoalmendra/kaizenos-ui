@@ -314,13 +314,45 @@
     });
     document.addEventListener('keydown', function (e) {
       if (!el || !el.classList.contains('on')) return;
-      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Escape') {
+        // In native fullscreen the browser's own Escape is leaving
+        // fullscreen, not leaving the rehearsal. Closing the room on
+        // the same keystroke threw away the take.
+        if (document.fullscreenElement) return;
+        close();
+        return;
+      }
       // Space advances the deck mid-run, the way a clicker does.
       if (e.code === 'Space' && el.classList.contains('is-live') && drill.mode === 'deck') {
         e.preventDefault();
         nextSlide();
       }
     });
+  }
+
+  // ── Fullscreen ───────────────────────────────────────────────
+  // A deck rehearsed in a 760px box is not a deck rehearsal. The slide
+  // should be the size it will be in the room, and the browser's own
+  // furniture should be out of the way while the founder is presenting.
+  //
+  // The layout does not depend on this working: the deck room fills the
+  // window either way, and native fullscreen only removes the chrome on
+  // top. So a refusal, an unsupported browser or the founder pressing
+  // Escape costs nothing and the run carries on.
+  function goFull() {
+    if (!drill || drill.mode !== 'deck') return;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    try {
+      var p = el.requestFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function dropFull() {
+    if (!document.fullscreenElement || !document.exitFullscreen) return;
+    try {
+      var p = document.exitFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
   }
 
   function say(msg) {
@@ -417,6 +449,7 @@
   // ── The run ──────────────────────────────────────────────────
   async function start() {
     say('');
+    goFull();
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
@@ -626,6 +659,8 @@
   function stop() {
     clearInterval(tick);
     tick = null;
+    // The verdict is a reading task, not a presentation.
+    dropFull();
     if (drill.mode === 'deck' && slideMarks.length < slides.length) {
       var spent = elapsed - slideMarks.reduce(function (a, b) { return a + b; }, 0);
       slideMarks.push(Math.max(0, spent));
@@ -1046,6 +1081,7 @@
 
   function close() {
     teardown();
+    dropFull();
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     if (el) el.classList.remove('on');
     document.body.classList.remove('kreh-open');

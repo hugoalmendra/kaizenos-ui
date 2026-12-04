@@ -114,8 +114,8 @@
     color: rgba(234, 227, 200, 0.4);
   }
   /* The deck cue is the forged slide itself, cloned. It keeps its own
-     styling and only has to be told how big the room is. */
-  .kreh-cue-slide .deck-slide { margin: 0; width: 100%; }
+     styling and only has to be told how big the room is — see the deck
+     block near the bottom, where the room is the whole window. */
 
   /* ── Slide pips ──────────────────────────────────────────── */
   .kreh-pips { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -306,6 +306,61 @@
   .kreh.is-live .kreh-reps,
   .kreh.is-live .kreh-sub,
   .kreh.is-live .kreh-foot { display: none; }
+
+  /* ── Deck mode takes the whole window ────────────────────── */
+  /* A deck rehearsed in a 760px box is not a deck rehearsal. When you
+     present, the slide is the size of the room and there is nothing
+     else on the wall; practising it inside a dialog teaches the wrong
+     thing about how much a slide can hold. So the deck room fills the
+     window, and the run additionally asks for native fullscreen to get
+     the browser's own furniture out of the way. Everything here works
+     whether or not that request is granted. */
+  .kreh.is-deck { padding: 0; }
+  .kreh.is-deck .kreh-box {
+    width: 100%; max-width: none;
+    height: 100vh; height: 100dvh; max-height: none;
+    padding: 16px 24px 18px;
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  .kreh:fullscreen { background: var(--void); }
+  .kreh:fullscreen .kreh-box {
+    background: linear-gradient(180deg, rgba(12, 10, 18, 1), rgba(3, 3, 10, 1));
+  }
+
+  /* Picking and running: the slide is the only thing that matters, so
+     it gets every pixel the chrome is not using. */
+  .kreh.is-deck:not(.is-done) .kreh-box { overflow: hidden; }
+  .kreh.is-deck:not(.is-done) .kreh-cue {
+    flex: 1 1 auto; min-height: 0;
+    max-height: none; overflow: hidden;
+    padding: 0; border: 0; background: none;
+    display: grid; place-items: center;
+  }
+  .kreh.is-deck .kreh-cue-slide {
+    width: 100%; height: 100%;
+    display: grid; place-items: center;
+  }
+  .kreh.is-deck .kreh-cue-slide .deck-slide {
+    margin: 0;
+    width: auto; height: 100%;
+    max-width: 100%; max-height: 100%;
+    /* The forge caps slide type at 18px, which is right for a slide in
+       a column and far too small for one filling a screen. The cap is
+       raised here only; the document itself is untouched. */
+    font-size: clamp(13px, 1.5cqi, 34px);
+  }
+
+  /* The verdict is a reading task, not a presentation: it comes back to
+     a column rather than spreading a seven-column table across 1900px. */
+  .kreh.is-deck.is-done .kreh-box { overflow: auto; }
+  .kreh.is-deck.is-done .kreh-box > * {
+    width: 100%; max-width: 880px;
+    margin-left: auto; margin-right: auto;
+  }
+  /* The title band is window chrome, not content: it stays at the
+     window's edges so the close button is in the corner everybody
+     reaches for, and so it does not jump inward the moment a run ends. */
+  .kreh.is-deck.is-done .kreh-head { max-width: none; }
 
   @media (max-width: 620px) {
     .kreh { padding: 0; }

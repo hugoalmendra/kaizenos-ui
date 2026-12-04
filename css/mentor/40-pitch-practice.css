@@ -1,0 +1,320 @@
+  /* ─── The rehearsal room ──────────────────────────────────────
+     It takes the screen for the same reason the recorder does: a
+     founder saying their pitch out loud should be looking at a cue
+     card and a clock, and at nothing else. The three phases — pick,
+     run, verdict — are one box that changes rather than three screens,
+     so the cue card the founder was just reading is still in the same
+     place when the grade appears under it. */
+  .kreh {
+    position: fixed; inset: 0; z-index: 96;
+    display: grid; place-items: center; padding: 22px;
+    background: rgba(3, 3, 10, 0.88);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .kreh.on { opacity: 1; pointer-events: auto; }
+
+  .kreh-box {
+    width: min(760px, 100%); max-height: calc(100vh - 44px); overflow: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 22px 22px 20px; border-radius: 20px;
+    border: 1px solid rgba(200, 168, 78, 0.22);
+    background: linear-gradient(180deg, rgba(14, 12, 20, 0.97), rgba(8, 7, 12, 0.97));
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+    scrollbar-width: thin; scrollbar-color: rgba(200, 168, 78, 0.22) transparent;
+  }
+  /* `hidden` loses to a button's own display rule — the same trap the
+     recorder fell into, where a Start button survived a whole take. */
+  .kreh [hidden] { display: none !important; }
+  body.kreh-open .tour-tip,
+  body.kreh-open .tour-spot,
+  body.kreh-open .tour-block { display: none !important; }
+
+  .kreh-head { display: flex; align-items: center; gap: 10px; }
+  .kreh-head .tm-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
+    background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright);
+  }
+  .kreh-ttl {
+    font-size: 10px; letter-spacing: 0.38em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.88);
+  }
+  .kreh-state {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.36);
+  }
+  .kreh-x { margin-left: auto; }
+  .kreh-sub {
+    margin: 0; font-size: 12.5px; line-height: 1.6;
+    color: rgba(234, 227, 200, 0.58); max-width: 62ch;
+  }
+
+  /* ── Picking ─────────────────────────────────────────────── */
+  .kreh-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .kreh-drills { display: flex; gap: 7px; }
+  .kreh-drills button {
+    font: inherit; font-size: 11.5px; letter-spacing: 0.04em;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    color: rgba(234, 227, 200, 0.66);
+    border: 1px solid rgba(200, 168, 78, 0.22);
+    background: rgba(200, 168, 78, 0.05);
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .kreh-drills button:hover { color: var(--gold-bright); border-color: rgba(200, 168, 78, 0.4); }
+  .kreh-drills button.on {
+    color: #140e04; font-weight: 600; border-color: transparent;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  }
+  .kreh-cueopt { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .kreh-cueopt-lbl {
+    font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.3); margin-right: 2px;
+  }
+  .kreh-cueopt button {
+    font: inherit; font-size: 10.5px; padding: 5px 10px; cursor: pointer;
+    border-radius: 7px; color: rgba(234, 227, 200, 0.5);
+    border: 1px solid rgba(200, 168, 78, 0.16); background: none;
+  }
+  .kreh-cueopt button:hover { color: var(--gold-bright); }
+  .kreh-cueopt button.on {
+    color: var(--gold-bright); border-color: rgba(200, 168, 78, 0.45);
+    background: rgba(200, 168, 78, 0.08);
+  }
+
+  /* ── The cue card ────────────────────────────────────────── */
+  .kreh-cue {
+    border: 1px solid rgba(200, 168, 78, 0.14); border-radius: 14px;
+    padding: 16px 18px; background: rgba(200, 168, 78, 0.03);
+    max-height: 40vh; overflow: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(200, 168, 78, 0.2) transparent;
+  }
+  /* Once the grade is up, the cue card is reference rather than the
+     thing being read. It keeps its place and gives back the room. */
+  .kreh.is-done .kreh-cue { max-height: 112px; }
+  /* A slide cropped to a letterbox beside its own grade is worse than
+     no slide: the deck cue stands down once the run is over. */
+  .kreh.is-done.is-deck .kreh-cue,
+  .kreh.is-done.is-deck .kreh-pips { display: none; }
+  .kreh-cue-beats { margin: 0; padding-left: 20px; display: grid; gap: 11px; }
+  .kreh-cue-beats li { font-size: 13.5px; line-height: 1.5; color: rgba(234, 227, 200, 0.5); }
+  .kreh-cue-beats li b { display: block; font-weight: 600; color: #f0e9d4; }
+  .kreh-cue-beats li span {
+    display: block; margin-top: 3px; font-size: 11px;
+    letter-spacing: 0.08em; color: rgba(232, 200, 112, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+  .kreh-cue-full {
+    margin: 0 0 11px; font-size: 13.5px; line-height: 1.7;
+    color: rgba(234, 227, 200, 0.78); text-wrap: pretty;
+  }
+  .kreh-cue-full:last-child { margin-bottom: 0; }
+  .kreh-cue-none {
+    margin: 0; font-size: 12.5px; text-align: center; padding: 14px 0;
+    color: rgba(234, 227, 200, 0.4);
+  }
+  /* The deck cue is the forged slide itself, cloned. It keeps its own
+     styling and only has to be told how big the room is. */
+  .kreh-cue-slide .deck-slide { margin: 0; width: 100%; }
+
+  /* ── Slide pips ──────────────────────────────────────────── */
+  .kreh-pips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .kreh-pips span {
+    flex: 1 1 auto; height: 3px; border-radius: 2px;
+    background: rgba(200, 168, 78, 0.16);
+    transition: background 0.2s ease;
+  }
+  .kreh-pips span.done { background: rgba(200, 168, 78, 0.5); }
+  .kreh-pips span.now { background: var(--gold-bright); box-shadow: 0 0 8px rgba(232, 200, 112, 0.6); }
+
+  /* ── Clock ───────────────────────────────────────────────── */
+  .kreh-meter { display: flex; align-items: center; gap: 12px; }
+  .kreh-bar-track {
+    position: relative; flex: 1 1 auto; height: 4px; border-radius: 3px;
+    background: rgba(200, 168, 78, 0.12); overflow: hidden;
+  }
+  .kreh-bar-track i {
+    position: absolute; inset: 0 auto 0 0; width: 0;
+    border-radius: 3px; background: linear-gradient(90deg, var(--gold-soft), var(--gold-bright));
+    transition: width 0.4s linear, background 0.3s ease;
+  }
+  /* Where the target is. The bar runs past it, because a founder needs
+     to see how far past it they went. */
+  .kreh-bar-track u {
+    position: absolute; top: -3px; bottom: -3px; width: 1px;
+    background: rgba(234, 227, 200, 0.5);
+  }
+  .kreh-meter b {
+    font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: #f2ebd6; min-width: 46px; text-align: right;
+  }
+  .kreh-meter em {
+    font-style: normal; font-size: 10px; letter-spacing: 0.06em;
+    color: rgba(234, 227, 200, 0.34); font-variant-numeric: tabular-nums;
+  }
+  .kreh.near .kreh-bar-track i { background: linear-gradient(90deg, var(--gold), #e8a870); }
+  .kreh.over .kreh-bar-track i { background: linear-gradient(90deg, #e8a870, #d8604e); }
+  .kreh.over .kreh-meter b { color: #e89078; }
+
+  /* ── Level ───────────────────────────────────────────────── */
+  /* Proof that the microphone is hearing something, which is the first
+     thing anybody doubts. */
+  /* Only while something is being said. An idle meter is 26px of the
+     box spent saying nothing. */
+  .kreh-wave { display: none; }
+  .kreh.is-live .kreh-wave {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    height: 26px;
+  }
+  .kreh-wave s {
+    display: block; width: 3px; height: 100%; border-radius: 2px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold-soft));
+    transform: scaleY(0.08); transform-origin: center;
+    transition: transform 0.08s linear;
+  }
+
+  .kreh-live {
+    display: flex; align-items: baseline; gap: 10px; min-height: 20px;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .kreh-live-lbl {
+    font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.3); flex: 0 0 auto;
+  }
+  .kreh-live-txt { color: rgba(234, 227, 200, 0.62); }
+  .kreh:not(.is-live) .kreh-live { display: none; }
+
+  /* ── Countdown ───────────────────────────────────────────── */
+  .kreh-count {
+    display: none; place-items: center; min-height: 72px;
+  }
+  .kreh-count.on { display: grid; }
+  .kreh-count span {
+    font-size: 48px; font-weight: 300; letter-spacing: 0.04em;
+    color: var(--gold-bright);
+    animation: krehPop 0.9s ease both;
+  }
+  @keyframes krehPop {
+    from { opacity: 0; transform: scale(1.5); }
+    40% { opacity: 1; transform: scale(1); }
+    to { opacity: 0.25; transform: scale(0.94); }
+  }
+
+  /* ── The verdict ─────────────────────────────────────────── */
+  .kreh-card { display: grid; gap: 14px; }
+  .kreh:not(.is-done) .kreh-card { display: none; }
+
+  .kreh-grade {
+    display: flex; align-items: center; gap: 18px;
+    padding: 16px 18px; border-radius: 14px;
+    border: 1px solid rgba(200, 168, 78, 0.22);
+    background: radial-gradient(120% 90% at 0% 0%, rgba(200, 168, 78, 0.12), transparent 65%);
+  }
+  .kreh-gl { display: flex; align-items: baseline; gap: 10px; }
+  .kreh-gl b {
+    font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .kreh-gl span {
+    font-size: 17px; font-weight: 600; color: rgba(234, 227, 200, 0.7);
+    font-variant-numeric: tabular-nums;
+  }
+  .kreh-gl span i { font-style: normal; font-size: 11px; color: rgba(234, 227, 200, 0.3); }
+  .kreh-gv { display: grid; gap: 3px; }
+  .kreh-gv b { font-size: 14px; font-weight: 600; color: #f2ebd6; }
+  .kreh-gv span { font-size: 11px; color: rgba(234, 227, 200, 0.44); font-variant-numeric: tabular-nums; }
+
+  .kreh-notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .kreh-notes li {
+    font-size: 13px; line-height: 1.6; color: rgba(234, 227, 200, 0.76);
+    padding-left: 13px; border-left: 2px solid rgba(232, 168, 112, 0.4);
+    text-wrap: pretty;
+  }
+  .kreh-notes li b {
+    display: block; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 600; color: rgba(232, 168, 112, 0.85); margin-bottom: 4px;
+  }
+  .kreh-clean, .kreh-wins, .kreh-nosr {
+    margin: 0; font-size: 12px; line-height: 1.6; color: rgba(234, 227, 200, 0.5);
+  }
+  .kreh-clean { color: rgba(170, 220, 170, 0.78); }
+
+  /* Every number next to the number it was judged against, so the
+     grade can be checked rather than believed. */
+  .kreh-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .kreh-table tr { border-top: 1px solid rgba(200, 168, 78, 0.1); }
+  .kreh-table tr:first-child { border-top: 0; }
+  .kreh-table tr.dead { opacity: 0.4; }
+  .kreh-table th {
+    text-align: left; font-weight: 500; padding: 8px 10px 8px 0;
+    color: rgba(234, 227, 200, 0.6); white-space: nowrap;
+  }
+  .kreh-table td { padding: 8px 10px 8px 0; vertical-align: middle; }
+  .kreh-v { color: #f0e9d4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kreh-w { color: rgba(234, 227, 200, 0.32); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kreh-s { width: 84px; padding-right: 0 !important; }
+  .kreh-s i {
+    display: block; height: 3px; border-radius: 2px; min-width: 2px;
+    background: linear-gradient(90deg, var(--gold-soft), var(--gold-bright));
+  }
+
+  .kreh-llm {
+    padding: 14px 16px; border-radius: 12px;
+    border: 1px solid rgba(200, 168, 78, 0.16);
+    background: rgba(200, 168, 78, 0.04);
+  }
+  .kreh-llm-lbl {
+    display: block; font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.7); margin-bottom: 9px;
+  }
+  .kreh-llm p { margin: 0 0 8px; font-size: 13px; line-height: 1.65; color: #f0e9d4; }
+  .kreh-llm ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .kreh-llm li { font-size: 12.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.72); }
+
+  /* ── Past runs ───────────────────────────────────────────── */
+  .kreh-reps { display: flex; align-items: flex-end; gap: 14px; }
+  .kreh-reps-lbl {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.36);
+  }
+  .kreh-spark { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+  .kreh-spark i {
+    display: block; width: 7px; border-radius: 2px 2px 0 0;
+    background: rgba(200, 168, 78, 0.3);
+  }
+  .kreh-spark i.now { background: var(--gold-bright); }
+
+  /* ── Controls ────────────────────────────────────────────── */
+  .kreh-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .kreh-audio { height: 30px; max-width: 240px; }
+  .kreh-meta {
+    font-size: 10px; letter-spacing: 0.08em; color: rgba(234, 227, 200, 0.34);
+    font-variant-numeric: tabular-nums; margin-left: auto;
+  }
+  .kreh-err {
+    font-size: 12px; line-height: 1.55; padding: 10px 12px; border-radius: 10px;
+    color: #f0c0a8; border: 1px solid rgba(216, 96, 78, 0.3);
+    background: rgba(216, 96, 78, 0.08);
+  }
+  .kreh-foot {
+    margin: 0; font-size: 10px; line-height: 1.6; color: rgba(234, 227, 200, 0.3);
+  }
+
+  /* While the run is live the picker and the history are noise. */
+  .kreh.is-live .kreh-pick,
+  .kreh.is-live .kreh-reps,
+  .kreh.is-live .kreh-sub,
+  .kreh.is-live .kreh-foot { display: none; }
+
+  @media (max-width: 620px) {
+    .kreh { padding: 0; }
+    .kreh-box {
+      width: 100%; max-height: 100vh; border-radius: 0; border: 0;
+      padding: 18px 16px 16px;
+    }
+    .kreh-cueopt { margin-left: 0; }
+    .kreh-gl b { font-size: 32px; }
+    .kreh-table th { white-space: normal; }
+    .kreh-s { width: 54px; }
+  }

@@ -1,8 +1,20 @@
-  /* ─── Forged pitch deck preview ───────────────────────────── */
+  /* ─── Forged pitch deck preview ─────────────────────────────
+     A slide is a fixed-shape object, not a document that reflows: its
+     16:9 stays whatever width it is given. So when the deck was given
+     the whole region, every slide grew to 1251 × 700 and the type
+     inside it did not — 12px copy adrift in a box the size of a
+     window, the deck looking emptier the more room it got.
+     A slide's contents scale with the slide. The slide is a container,
+     one length drives everything inside it, and every size below is
+     set in em against that: the ratios are the ones the deck was
+     composed at, so a 1000px slide still renders exactly as before and
+     a 1460px one is the same slide, larger. */
   .deck-doc { display: flex; flex-direction: column; gap: 14px; }
   .deck-slide {
+    container-type: inline-size;
+    font-size: clamp(10px, 1.2cqi, 18px);
     border: 1px solid rgba(200, 168, 78, 0.2); border-radius: 14px;
-    aspect-ratio: 16 / 9; min-height: 140px; padding: 18px 20px;
+    aspect-ratio: 16 / 9; min-height: 140px; padding: 1.5em 1.67em;
     background: radial-gradient(100% 80% at 20% 0%, rgba(120, 90, 160, 0.14), transparent 55%),
                 linear-gradient(160deg, rgba(14, 11, 20, 0.95), rgba(6, 5, 10, 0.98));
     display: flex; flex-direction: column; justify-content: center;
@@ -10,30 +22,30 @@
   }
   .deck-slide.cover { text-align: center; justify-content: center; }
   .deck-num {
-    position: absolute; top: 12px; right: 14px;
-    font-size: 9px; letter-spacing: 0.2em; color: rgba(234, 227, 200, 0.35);
+    position: absolute; top: 1.33em; right: 1.56em;
+    font-size: 0.75em; letter-spacing: 0.2em; color: rgba(234, 227, 200, 0.35);
   }
-  .deck-glyph { font-size: 14px; color: var(--gold-bright); opacity: 0.7; margin-bottom: 6px; }
+  .deck-glyph { font-size: 1.17em; color: var(--gold-bright); opacity: 0.7; margin-bottom: 0.43em; }
   .deck-eyebrow {
-    font-size: 8px; letter-spacing: 0.28em; text-transform: uppercase;
-    color: rgba(232, 200, 112, 0.65); margin-bottom: 8px;
+    font-size: 0.67em; letter-spacing: 0.28em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.65); margin-bottom: 1em;
   }
   .deck-title {
-    font-size: 18px; font-weight: 700; color: #f5eed4; line-height: 1.25; margin: 0 0 8px;
+    font-size: 1.5em; font-weight: 700; color: #f5eed4; line-height: 1.25; margin: 0 0 0.44em;
   }
-  .deck-slide.cover .deck-title { font-size: 26px; }
-  .deck-body { font-size: 12px; line-height: 1.55; color: rgba(234, 227, 200, 0.75); margin: 0; }
-  .deck-slide.cover .deck-body { font-size: 13px; max-width: 380px; margin: 0 auto; }
+  .deck-slide.cover .deck-title { font-size: 2.17em; }
+  .deck-body { font-size: 1em; line-height: 1.55; color: rgba(234, 227, 200, 0.75); margin: 0; }
+  .deck-slide.cover .deck-body { font-size: 1.08em; max-width: 29em; margin: 0 auto; }
   .deck-sub {
-    margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(200, 168, 78, 0.12);
-    font-size: 11px; line-height: 1.5; color: rgba(234, 227, 200, 0.6);
+    margin-top: 0.91em; padding-top: 0.91em; border-top: 1px solid rgba(200, 168, 78, 0.12);
+    font-size: 0.92em; line-height: 1.5; color: rgba(234, 227, 200, 0.6);
   }
   .deck-sub b { color: rgba(232, 200, 112, 0.8); font-weight: 600; }
-  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.83em; margin-top: 0.67em; }
   .deck-cell {
-    border: 1px solid rgba(200, 168, 78, 0.12); border-radius: 10px; padding: 10px;
+    border: 1px solid rgba(200, 168, 78, 0.12); border-radius: 0.83em; padding: 0.83em;
     background: rgba(200, 168, 78, 0.03);
   }
-  .deck-cell b { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--gold-bright); margin-bottom: 4px; }
-  .deck-cell span { font-size: 11px; line-height: 1.45; color: rgba(234, 227, 200, 0.7); }
+  .deck-cell b { display: block; font-size: 0.75em; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold-bright); margin-bottom: 0.45em; }
+  .deck-cell span { font-size: 0.92em; line-height: 1.45; color: rgba(234, 227, 200, 0.7); }

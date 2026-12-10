@@ -85,6 +85,22 @@ function corroborate(label, el) {
 const STRONG = 0.75;
 const WEAK = 0.5;
 
+// The box YC's own form calls by this name. Wording drifts between
+// seasons and our copy of it drifts faster; a form's field names do
+// not, because YC's backend reads them. So when the schema knows the
+// name, that is the answer and no scoring is needed. Text matching
+// stays as the fallback for everything the schema has not been told.
+function anchored(f, pool) {
+  if (!f.yc || typeof f.yc !== 'string') return null;
+  let el = null;
+  try {
+    el = (f.yc[0] === '[' || f.yc[0] === '#')
+      ? document.querySelector(f.yc)
+      : document.querySelector('[name="' + CSS.escape(f.yc) + '"]');
+  } catch (e) { return null; }
+  return el && pool.indexOf(el) >= 0 ? el : null;
+}
+
 /* ── Finding the boxes ──────────────────────────────────────── */
 
 function visible(el) {
@@ -129,10 +145,21 @@ function questionFor(el) {
   if (!bits.length) {
     // Nothing declared. Walk up until an ancestor holds appreciably
     // more text than the control itself, and use that block.
+    //
+    // File inputs need a longer leash and a higher bar. An uploader
+    // wraps its input in a dropzone whose own text is something like
+    // "Drop here or browse" — true, generic, and not the question.
+    // YC's is exactly that, and stopping there is why the founder
+    // video matched nothing: the real question sits two boxes further
+    // up. So for a file input, keep climbing until the text is long
+    // enough to be a question.
+    const file = (el.type || '') === 'file';
+    const floorLen = file ? 40 : 12;
+    const levels = file ? 8 : 5;
     let node = el.parentElement;
-    for (let i = 0; node && i < 5; i += 1, node = node.parentElement) {
+    for (let i = 0; node && i < levels; i += 1, node = node.parentElement) {
       const t = (node.innerText || '').trim();
-      if (t.length > 12 && t.length < 600) { bits.push(t); break; }
+      if (t.length > floorLen && t.length < 600) { bits.push(t); break; }
     }
   }
   if (el.placeholder) bits.push(el.placeholder);
@@ -432,7 +459,7 @@ async function run(payload, mode, want) {
     uploads: uploads.length,
     offered: fields.length,
     held: answers.length,
-    filled: [], weak: [], unmatched: [], occupied: [], skipped: [], videos: [],
+    filled: [], weak: [], unmatched: [], occupied: [], skipped: [], absent: [], videos: [],
   };
 
   ofForm(all.filter((f) => f && f.sensitive), form)
@@ -443,12 +470,29 @@ async function run(payload, mode, want) {
   // Best control per field, and never the same control twice.
   const taken = new Set();
   fields.forEach((f) => {
-    let best = null; let bestRaw = 0;
-    controls.forEach((el) => {
-      if (taken.has(el)) return;
-      const s = score(f.label, questionFor(el)) + corroborate(f.label, el);
-      if (s > bestRaw) { bestRaw = s; best = el; }
-    });
+    // KaizenOS asks some things YC's current form does not, and takes
+    // some in a shape one value cannot fill. Both were landing in the
+    // founder's "couldn't find a box" list, which read as the matcher
+    // failing twenty-odd times. They are not failures and they are not
+    // the same thing, so they say what they are.
+    if (f.yc === false) {
+      report.absent.push({ label: f.label, why: 'KaizenOS asks this; YC\u2019s current form does not' });
+      return;
+    }
+    if (f.manual) {
+      report.skipped.push({ label: f.label, why: f.manual });
+      return;
+    }
+    let best = anchored(f, controls);
+    let bestRaw = best && !taken.has(best) ? 1 : 0;
+    if (!bestRaw) {
+      best = null;
+      controls.forEach((el) => {
+        if (taken.has(el)) return;
+        const s = score(f.label, questionFor(el)) + corroborate(f.label, el);
+        if (s > bestRaw) { bestRaw = s; best = el; }
+      });
+    }
     const bestScore = Math.min(1, bestRaw);
 
     if (!best || bestScore < WEAK) {

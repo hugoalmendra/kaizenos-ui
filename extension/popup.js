@@ -98,6 +98,8 @@ function paint(report) {
         + (f.why ? ' · ' + esc(f.why) : '') + '</em></li>')
     + group('Already answered — left alone', report.occupied, false,
       (f) => '<li>' + esc(f.label) + '</li>')
+    + group('Not on YC\u2019s form — nothing to fill', report.absent || [], false,
+      (f) => '<li>' + esc(f.label) + ' <em>' + esc(f.why) + '</em></li>')
     + group('Never filled by design', report.skipped, false,
       (f) => '<li>' + esc(f.label) + ' <em>' + esc(f.why) + '</em></li>');
   reportEl.hidden = false;

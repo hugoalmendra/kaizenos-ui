@@ -153,7 +153,7 @@
       id: 'founders', name: 'Founders',
       fields: [
         {
-          id: 'who_codes', required: false, type: 'long', from: 'intake',
+          id: 'who_codes', yc: 'others2', required: false, type: 'long', from: 'intake',
           label: 'Who writes code, or does other technical work on your product? Was any of it done by a non-founder? Please explain.',
           get: function () {
             var s = intake();
@@ -168,7 +168,7 @@
           pushback: 'If a contractor or an agency wrote it, say so plainly. They find out at interview, and finding out then is worse.',
         },
         {
-          id: 'seeking_cofounder', required: false, type: 'yesno', from: 'ask',
+          id: 'seeking_cofounder', yc: 'cofounder', required: false, type: 'yesno', from: 'ask',
           label: 'Are you looking for a cofounder?',
         },
       ],
@@ -200,18 +200,18 @@
       id: 'company', name: 'Company',
       fields: [
         {
-          id: 'co_name', required: true, type: 'text', from: 'intake',
+          id: 'co_name', yc: 'name', required: true, type: 'text', from: 'intake',
           label: 'Company name',
           get: function (ctx) { return txt(intake().company_name) || txt(ctx.exec.company); },
         },
         {
-          id: 'co_50', required: true, type: 'text', max: 50, from: 'session',
+          id: 'co_50', yc: 'describe', required: true, type: 'text', max: 50, from: 'session',
           label: 'Describe what your company does in 50 characters or less.',
           get: function (ctx) { return ctx.truncate50(ctx.exec.tagline); },
           pushback: 'If a stranger cannot repeat this back after one read, it is not done.',
         },
         {
-          id: 'co_url', required: false, type: 'url', from: 'intake',
+          id: 'co_url', yc: 'url', required: false, type: 'url', from: 'intake',
           label: 'Company URL, if any',
           get: function (ctx) { return txt(intake().company_url) || txt(ctx.exec.companyUrl); },
         },
@@ -223,17 +223,17 @@
           pushback: 'No intro, no slide, no logo. Open the product and do the thing it is for.',
         },
         {
-          id: 'product_url', required: false, type: 'url', from: 'intake',
+          id: 'product_url', yc: 'productLink', required: false, type: 'url', from: 'intake',
           label: 'Please provide a link to the product, if any.',
           get: function () { return txt(intake().demo_url); },
         },
         {
-          id: 'product_login', required: false, type: 'secret', from: 'ask',
+          id: 'product_login', yc: 'productCreds', required: false, type: 'secret', from: 'ask',
           label: 'If login credentials are required for the link above, enter them here.',
           hint: 'Make a throwaway reviewer account. Never your own password.',
         },
         {
-          id: 'what_make', required: true, type: 'long', from: 'session',
+          id: 'what_make', yc: 'make', required: true, type: 'long', from: 'session',
           label: 'What is your company going to make? Please describe your product and what it does or will do.',
           get: function (ctx) {
             return [ctx.exec.problem, ctx.exec.solution].filter(Boolean).join('\n\n');
@@ -241,13 +241,13 @@
           pushback: 'They look for the verb. What it does, not what it enables.',
         },
         {
-          id: 'locations', required: true, type: 'text', from: 'intake',
+          id: 'locations', yc: 'where', required: true, type: 'text', from: 'intake',
           label: 'Where do you live now, and where would the company be based after YC?',
           hint: 'Format: City A, Country A / City B, Country B',
           get: locations,
         },
         {
-          id: 'location_why', required: false, type: 'long', from: 'ask',
+          id: 'location_why', yc: 'wherewhy', required: false, type: 'long', from: 'ask',
           label: 'Explain your decision regarding location.',
           pushback: '"We will move if you want us to" is an answer. A vague one is not.',
         },
@@ -257,7 +257,7 @@
       id: 'progress', name: 'Progress',
       fields: [
         {
-          id: 'how_far', required: false, type: 'long', from: 'intake',
+          id: 'how_far', yc: 'howfar', required: false, type: 'long', from: 'intake',
           label: 'How far along are you?',
           get: function (ctx) {
             var stage = txt(intake().progress_stage);
@@ -266,12 +266,12 @@
           },
         },
         {
-          id: 'how_long', required: false, type: 'long', from: 'intake',
+          id: 'how_long', yc: 'worked', required: false, type: 'long', from: 'intake',
           label: 'How long have each of you been working on this? How much of that has been full-time? Please explain.',
           get: function () { return [duration(), headcount()].filter(Boolean).join(' '); },
         },
         {
-          id: 'tech_stack', required: false, type: 'long', from: 'intake',
+          id: 'tech_stack', yc: 'techstack', required: false, type: 'long', from: 'intake',
           label: 'What tech stack are you using, or planning to use, to build this product? Include AI models and AI coding tools you use.',
           get: function () {
             var s = intake();
@@ -281,12 +281,12 @@
           pushback: 'They added the AI line this cycle. Naming the models and the coding tools is the answer to it.',
         },
         {
-          id: 'has_users', required: false, type: 'yesno', from: 'intake',
+          id: 'has_users', yc: false, required: false, type: 'yesno', from: 'intake',
           label: 'Are people using your product?',
           get: function () { return yn(intake().has_users); },
         },
         {
-          id: 'has_revenue', required: false, type: 'yesno', from: 'intake',
+          id: 'has_revenue', yc: false, required: false, type: 'yesno', from: 'intake',
           label: 'Do you have revenue?',
           get: function (ctx) {
             var s = intake();
@@ -297,12 +297,12 @@
           note: customers,
         },
         {
-          id: 'prior_batch', required: false, type: 'long', from: 'ask',
+          id: 'prior_batch', yc: 'since', required: false, type: 'long', from: 'ask',
           label: 'If you are applying with the same idea as a previous batch, did anything change? If you applied with a different idea, why did you pivot and what did you learn from the last idea?',
           hint: 'Leave blank if this is your first application.',
         },
         {
-          id: 'incubators', required: false, type: 'long', from: 'intake',
+          id: 'incubators', yc: 'acc', required: false, type: 'long', from: 'intake',
           label: 'If you have already participated or committed to participate in an incubator, "accelerator" or "pre-accelerator" program, please tell us about it.',
           get: function () {
             var s = intake();
@@ -316,25 +316,25 @@
       id: 'idea', name: 'Idea',
       fields: [
         {
-          id: 'why_idea', required: false, type: 'long', from: 'session',
+          id: 'why_idea', yc: 'exp', required: false, type: 'long', from: 'session',
           label: 'Why did you pick this idea to work on? Do you have domain expertise in this area? How do you know people need what you\'re making?',
           get: function (ctx) { return ctx.chat.join('\n\n'); },
           pushback: 'The strongest version is a thing that happened to you, with a date on it.',
         },
         {
-          id: 'competitors', required: false, type: 'long', from: 'ask',
+          id: 'competitors', yc: 'get', required: false, type: 'long', from: 'ask',
           label: 'Who are your competitors? What do you understand about your business that they don\'t?',
           pushback: 'Saying you have no competitors reads as not having looked. Name the status quo — the spreadsheet, the agency, the nothing-at-all.',
         },
         {
-          id: 'money', required: false, type: 'long', from: 'session',
+          id: 'money', yc: 'money', required: false, type: 'long', from: 'session',
           label: 'How do or will you make money? How much could you make?',
           hint: 'We realize you can\'t know precisely, but give your best estimate.',
           get: function (ctx) { return txt(ctx.exec.businessModel); },
           pushback: 'The second half is the half people skip. Give a number and show the arithmetic behind it.',
         },
         {
-          id: 'other_ideas', required: false, type: 'long', from: 'ask',
+          id: 'other_ideas', yc: 'ideas', required: false, type: 'long', from: 'ask',
           label: 'If you had any other ideas you considered applying with, please list them.',
           hint: 'One may be something we\'ve been waiting for. Often when we fund people it\'s to do something they list here and not in the main application.',
           pushback: 'YC means this literally. Leaving it empty costs you a free shot.',
@@ -345,7 +345,7 @@
       id: 'equity', name: 'Equity',
       fields: [
         {
-          id: 'entity', required: false, type: 'yesno', from: 'intake',
+          id: 'entity', yc: false, required: false, type: 'yesno', from: 'intake',
           label: 'Have you formed ANY legal entity yet?',
           hint: 'This may be in the United States, in your home country or in another country.',
           get: function () { return yn(intake().is_incorporated); },
@@ -355,11 +355,11 @@
           },
         },
         {
-          id: 'investment', required: false, type: 'yesno', from: 'ask',
+          id: 'investment', yc: false, required: false, type: 'yesno', from: 'ask',
           label: 'Have you taken any investment yet?',
         },
         {
-          id: 'fundraising', required: false, type: 'yesno', from: 'ask',
+          id: 'fundraising', yc: false, required: false, type: 'yesno', from: 'ask',
           label: 'Are you currently fundraising?',
           note: function (ctx) { return txt(ctx.exec.ask); },
         },
@@ -369,11 +369,11 @@
       id: 'curious', name: 'Curious',
       fields: [
         {
-          id: 'why_yc', required: false, type: 'long', from: 'ask',
+          id: 'why_yc', yc: 'whyapply', required: false, type: 'long', from: 'ask',
           label: 'What convinced you to apply to Y Combinator? Did someone encourage you to apply? Have you been to any YC events?',
         },
         {
-          id: 'heard_how', required: false, type: 'text', from: 'ask',
+          id: 'heard_how', yc: 'howhear', required: false, type: 'text', from: 'ask',
           label: 'How did you hear about Y Combinator?',
         },
       ],
@@ -382,7 +382,7 @@
       id: 'batch', name: 'Batch Preference',
       fields: [
         {
-          id: 'batch', required: false, type: 'choice', from: 'ask',
+          id: 'batch', yc: false, required: false, type: 'choice', from: 'ask',
           label: 'What batch do you want to apply for?',
           choices: ['Winter 2027', 'A batch after Winter 2027'],
         },
@@ -398,15 +398,15 @@
     {
       id: 'basics', name: 'Basics',
       fields: [
-        { id: 'p_name', required: true, type: 'text', from: 'intake', label: 'Name',
+        { id: 'p_name', yc: 'fname', required: true, type: 'text', from: 'intake', label: 'Name',
           get: function () { return txt(founder().founder_name); } },
-        { id: 'p_email', required: true, type: 'text', from: 'intake', label: 'Email',
+        { id: 'p_email', yc: false, required: true, type: 'text', from: 'intake', label: 'Email',
           get: function () { return txt(founder().founder_email); } },
-        { id: 'p_dob', required: true, type: 'date', from: 'ask', label: 'Date of birth' },
-        { id: 'p_phone', required: true, type: 'tel', from: 'intake', label: 'Phone number',
+        { id: 'p_dob', manual: 'YC splits this across three boxes — type it yourself', required: true, type: 'date', from: 'ask', label: 'Date of birth' },
+        { id: 'p_phone', yc: '[type=tel]', required: true, type: 'tel', from: 'intake', label: 'Phone number',
           hint: 'International numbers are called on WhatsApp.',
           get: function () { return txt(founder().founder_phone); } },
-        { id: 'p_gender', required: false, type: 'text', from: 'ask', label: 'Gender' },
+        { id: 'p_gender', yc: 'gender', required: false, type: 'text', from: 'ask', label: 'Gender' },
         { id: 'p_city', required: true, type: 'text', from: 'intake', label: 'City where you currently live',
           get: function () { return txt(intake().founder_location); } },
       ],
@@ -414,18 +414,18 @@
     {
       id: 'role', name: 'Role & Responsibilities',
       fields: [
-        { id: 'p_title', required: true, type: 'text', from: 'ask',
+        { id: 'p_title', yc: 'frole', required: true, type: 'text', from: 'ask',
           label: 'What is your title, or if you haven\'t set it yet, main responsibility?',
           hint: 'CEO, CTO, Sales, Engineering, etc.' },
-        { id: 'p_equity', required: true, type: 'text', from: 'ask',
+        { id: 'p_equity', yc: 'fequitypct', required: true, type: 'text', from: 'ask',
           label: 'What percent equity do you have?',
           hint: 'If you haven\'t incorporated yet, give the equity percent you expect to have.' },
-        { id: 'p_technical', required: true, type: 'yesno', from: 'ask',
+        { id: 'p_technical', yc: false, required: true, type: 'yesno', from: 'ask',
           label: 'Are you a technical founder?',
           hint: 'You are a programmer, engineer, or scientist who can build the product without outside assistance.' },
-        { id: 'p_school', required: false, type: 'yesno', from: 'ask',
+        { id: 'p_school', yc: false, required: false, type: 'yesno', from: 'ask',
           label: 'Are you currently in school?' },
-        { id: 'p_exclusive', required: true, type: 'yesno', from: 'intake',
+        { id: 'p_exclusive', yc: false, required: true, type: 'yesno', from: 'intake',
           label: 'If accepted to YC, will you commit to working exclusively on this project for the next year?',
           hint: 'I.e., you won\'t be in school or have another job.',
           get: function () { return yn(founder().time_commitment_fulltime); } },
@@ -434,12 +434,12 @@
     {
       id: 'background', name: 'Background',
       fields: [
-        { id: 'p_linkedin', required: true, type: 'url', from: 'intake', label: 'Your LinkedIn URL',
+        { id: 'p_linkedin', yc: 'linkedin', required: true, type: 'url', from: 'intake', label: 'Your LinkedIn URL',
           get: function () { return txt(founder().linkedin_url); } },
-        { id: 'p_education', required: true, type: 'list', from: 'intake', label: 'Education',
+        { id: 'p_education', yc: false, required: true, type: 'list', from: 'intake', label: 'Education',
           hint: 'College and any advanced degrees. If you didn\'t attend college, list the last school you attended.',
           get: schooling },
-        { id: 'p_work', required: true, type: 'list', from: 'intake', label: 'Work history',
+        { id: 'p_work', yc: false, required: true, type: 'list', from: 'intake', label: 'Work history',
           hint: 'Should you be accepted, we may ask for references.',
           get: work },
       ],
@@ -447,26 +447,26 @@
     {
       id: 'social', name: 'Social Media',
       fields: [
-        { id: 'p_site', required: false, type: 'url', from: 'ask', label: 'Personal website' },
-        { id: 'p_github', required: false, type: 'text', from: 'ask', label: 'GitHub handle',
+        { id: 'p_site', yc: 'website', required: false, type: 'url', from: 'ask', label: 'Personal website' },
+        { id: 'p_github', yc: 'github', required: false, type: 'text', from: 'ask', label: 'GitHub handle',
           hint: 'The last part of your profile link: github.com/username' },
-        { id: 'p_x', required: false, type: 'text', from: 'ask', label: 'X handle',
+        { id: 'p_x', yc: 'twitter', required: false, type: 'text', from: 'ask', label: 'X handle',
           hint: 'The last part of your profile link: x.com/username' },
       ],
     },
     {
       id: 'accomplishments', name: 'Accomplishments',
       fields: [
-        { id: 'p_hack', required: false, type: 'long', from: 'ask',
+        { id: 'p_hack', yc: 'fhack', required: false, type: 'long', from: 'ask',
           label: 'Please tell us about a time you most successfully hacked some (non-computer) system to your advantage.',
           pushback: 'They mean a rule you bent, not a server you broke into. The best answers are small and slightly cheeky.' },
-        { id: 'p_impressive', required: false, type: 'long', from: 'session',
+        { id: 'p_impressive', yc: 'fability', required: false, type: 'long', from: 'session',
           label: 'Please tell us in one or two sentences about the most impressive thing other than this startup that you have built or achieved.',
           get: function (ctx) { return txt(ctx.exec.team); },
           pushback: 'It does not have to be about startups. It has to be hard and verifiable.' },
-        { id: 'p_built', required: false, type: 'long', from: 'ask',
+        { id: 'p_built', yc: 'projects', required: false, type: 'long', from: 'ask',
           label: 'Tell us about things you\'ve built before. For example apps you\'ve built, websites, open source contributions. Include URLs if possible.' },
-        { id: 'p_awards', required: false, type: 'long', from: 'ask',
+        { id: 'p_awards', yc: 'awards', required: false, type: 'long', from: 'ask',
           label: 'List any competitions/awards you have won, or papers you\'ve published.' },
       ],
     },

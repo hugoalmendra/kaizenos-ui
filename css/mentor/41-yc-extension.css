@@ -1,0 +1,107 @@
+/* ─── The extension card, at the head of the YC pack ───────────
+   Sits above the forty fields it is offering to fill, so it reads as a
+   shortcut through what is below rather than as a banner over it. It is
+   deliberately quieter than the Apply button: the paste flow is the one
+   that always works, and this is the convenience on top. */
+
+.ycext {
+  margin: 0 0 16px;
+  padding: 13px 15px 14px;
+  border: 1px solid rgba(200, 168, 78, 0.26);
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(200, 168, 78, 0.07), rgba(200, 168, 78, 0.02));
+}
+
+.ycext-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.ycext-ttl {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright, #e8c870);
+}
+
+.ycext-tag {
+  margin-left: auto;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(234, 227, 200, 0.45);
+  border: 1px solid rgba(200, 168, 78, 0.24);
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+
+.ycext-say {
+  margin: 0 0 11px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(234, 227, 200, 0.82);
+}
+
+.ycext-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ycext-btn { display: inline-block; text-decoration: none; }
+
+/* What happens next, once the answers have gone across. The founder is
+   about to leave for another tab, so the instruction for the other tab
+   lives here rather than in a toast that will not survive the trip. */
+.ycext-next {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-left: 2px solid var(--gold, #c8a84e);
+  background: rgba(200, 168, 78, 0.06);
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(234, 227, 200, 0.8);
+}
+.ycext-next b { color: var(--gold-bright, #e8c870); }
+
+/* The unpacked install, folded away: three steps are not interesting
+   until the founder has decided they want the thing. */
+.ycext-steps summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--gold, #c8a84e);
+  list-style: none;
+}
+.ycext-steps summary::-webkit-details-marker { display: none; }
+.ycext-steps summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s ease;
+}
+.ycext-steps[open] summary::before { transform: rotate(90deg); }
+.ycext-steps ol {
+  margin: 9px 0 0;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(234, 227, 200, 0.78);
+}
+.ycext-steps code {
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(200, 168, 78, 0.18);
+}
+.ycext-steps a { color: var(--gold, #c8a84e); }
+.ycext-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(234, 227, 200, 0.45);
+}
+
+@media (max-width: 640px) {
+  .ycext { padding: 11px 12px 12px; }
+  .ycext-say { font-size: 12px; }
+  .ycext-row .kbtn { width: 100%; }
+}

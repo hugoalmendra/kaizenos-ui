@@ -551,6 +551,36 @@
       return md;
     }
 
+    // ── What the extension is handed ───────────────────────
+    // The same answers the panel shows, flattened and labelled, because
+    // the extension matches on YC's question text and the label is the
+    // question. Three things are deliberately not in here:
+    //
+    //   · anything in NEVER_STORE — it travels as a name with no value,
+    //     flagged sensitive, so the extension can say it skipped that one
+    //     on purpose rather than appearing to have missed it;
+    //   · videos, which no extension can type;
+    //   · blanks, which would only teach the matcher to claim a box.
+    function extensionPayload() {
+      if (!ctx) ctx = buildCtx();
+      const fields = [];
+      [['application', FORM.APPLICATION], ['profile', FORM.PROFILE]].forEach((pair) => {
+        pair[1].forEach((g) => {
+          g.fields.forEach((f) => {
+            if (f.type === 'record') return;
+            if (NEVER_STORE.has(f.id)) {
+              fields.push({ id: f.id, form: pair[0], section: g.name, label: f.label, value: '', sensitive: true });
+              return;
+            }
+            const v = String(valueOf(f).value == null ? '' : valueOf(f).value).trim();
+            if (!v) return;
+            fields.push({ id: f.id, form: pair[0], section: g.name, label: f.label, value: v, sensitive: false });
+          });
+        });
+      });
+      return { version: FORM.version, at: new Date().toISOString(), fields };
+    }
+
     function downloadMarkdown() {
       // Both tabs go in the file whichever one is on screen, because
       // the thing being carried to the other tab is the application,
@@ -593,9 +623,10 @@
     // founder. What it can do is stop being a page they have to leave:
     // the app narrows to a companion column beside the YC tab, the
     // answers sit in YC's own order, and each one is a tap and a paste.
-    // An extension could type into the form, but it would ask for an
-    // install at the exact moment of intent and break the week YC
-    // rebuilds the form — which is the week everybody uses it.
+    // The extension types into the form where it is installed, but this
+    // stays the ground floor: it works in every browser, it cannot be
+    // broken by YC moving a div, and it is what the founder falls back
+    // to for every field the matcher could not place.
     function enterApplyMode() {
       document.body.classList.add('yc-apply');
       window.open(YC_APPLY_URL, '_blank', 'noopener,noreferrer');
@@ -615,6 +646,7 @@
     window.kaisoYc = {
       render: refresh,
       packToMarkdown,
+      payload: extensionPayload,
       apply: enterApplyMode,
       exitApply: exitApplyMode,
       answers: () => answers,

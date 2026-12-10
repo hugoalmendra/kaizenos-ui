@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fill my YC application</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <span class="dot"></span>
+    <span class="wm">KaizenOS</span>
+    <span class="sub">YC form</span>
+  </header>
+
+  <div id="state" class="state">Checking…</div>
+
+  <div class="acts">
+    <button id="preview" type="button" class="btn">Show me what it would fill</button>
+    <button id="apply" type="button" class="btn primary">Fill the form</button>
+  </div>
+
+  <p class="never">This never presses Submit, and it never fills a password. You read it, you send it.</p>
+
+  <div id="report" class="report" hidden></div>
+
+  <footer class="foot">
+    <button id="clear" type="button" class="link">Clear the highlights</button>
+    <button id="forget" type="button" class="link">Forget my answers</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

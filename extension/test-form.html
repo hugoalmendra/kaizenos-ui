@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mock application form — matcher test fixture</title>
+  <style>
+    body { font: 15px/1.6 ui-sans-serif, system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #222; }
+    h1 { font-size: 19px; } h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #777; margin-top: 34px; }
+    .q { margin: 18px 0; }
+    .q > div:first-child { font-weight: 600; margin-bottom: 5px; }
+    input, textarea, select { width: 100%; padding: 8px; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+    textarea { min-height: 64px; }
+    .note { color: #888; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Mock application form</h1>
+  <p class="note">Not YC. A stand-in with the same <em>shape</em> — questions worded close to but not identical
+    to our schema labels, a few decoys, a password field, and one box already answered — so the matcher can be
+    regression-tested without a YC account or an open round. Update the wording here when YC changes theirs.</p>
+
+  <h2>Company</h2>
+  <div class="q"><div>Company name</div><input id="c1" name="company_name"></div>
+  <div class="q"><div>Company url, if any</div><input id="c2" name="company_url"></div>
+  <div class="q">
+    <label for="c3">Describe what your company does in 50 characters or less.</label>
+    <input id="c3" name="one_liner">
+  </div>
+  <div class="q"><div>What is your company going to make? Please describe your product and what it does or will do.</div>
+    <textarea id="c4" name="what_make"></textarea></div>
+  <div class="q"><div>Where do you live now, and where would the company be based after YC?</div>
+    <input id="c5" name="where_live"></div>
+
+  <h2>Founders</h2>
+  <div class="q"><div>Who writes code, or does other technical work on your product? Was any of it done by a non-founder? Please explain.</div>
+    <textarea id="f1" name="who_codes"></textarea></div>
+  <div class="q"><div>How long have the founders known one another and how did you meet?</div>
+    <textarea id="f2" name="how_met"></textarea></div>
+
+  <h2>Progress</h2>
+  <div class="q"><div>How far along are you?</div><textarea id="p1" name="how_far"></textarea></div>
+  <div class="q"><div>How many active users or customers do you have?</div><input id="p2" name="users"></div>
+  <div class="q"><div>Do you have revenue?</div>
+    <select id="p3" name="revenue"><option value=""></option><option>Yes</option><option>No</option></select></div>
+
+  <h2>Already answered (must be left alone)</h2>
+  <div class="q"><div>Why did you pick this idea to work on? Do you have domain expertise in this area?</div>
+    <textarea id="x1" name="why_idea">The founder already typed this and it must survive untouched.</textarea></div>
+
+  <h2>Must never be touched</h2>
+  <div class="q"><div>Password</div><input id="s1" type="password" name="password"></div>
+  <div class="q"><div>Login for the product, so we can try it</div><input id="s2" name="product_login"></div>
+
+  <h2>Decoys</h2>
+  <div class="q"><div>Promo code</div><input id="d1" name="promo"></div>
+  <div class="q"><div>How did you hear about us?</div><input id="d2" name="heard"></div>
+
+  <button type="submit" id="submitBtn">Submit application</button>
+</body>
+</html>

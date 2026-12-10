@@ -100,6 +100,26 @@
   color: rgba(234, 227, 200, 0.45);
 }
 
+/* The reload. A link-weight button, because it is a recovery and not a
+   second call to action competing with the install. */
+.ycext-back {
+  margin: 9px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(234, 227, 200, 0.5);
+}
+.ycext-reload {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-bright, #e8c870);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.ycext-reload:hover { color: #fff; }
+
 @media (max-width: 640px) {
   .ycext { padding: 11px 12px 12px; }
   .ycext-say { font-size: 12px; }

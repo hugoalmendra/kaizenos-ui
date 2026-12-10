@@ -185,6 +185,11 @@
         },
         {
           id: 'founder_video_script', required: false, type: 'long', from: 'session',
+          // Ours, not YC's. The teleprompter reads it while the founder
+          // records; there is no box on YC's form it could ever go in.
+          // Anything that walks these groups has to honour this, or it
+          // ends up offering the script as an answer.
+          ours: true,
           label: 'Script · 60 seconds',
           hint: 'Not a YC field. The teleprompter reads this while you record.',
           get: function (ctx) { return ctx.videoScript || ''; },
@@ -471,7 +476,7 @@
     var all = 0, req = 0;
     groups.forEach(function (g) {
       g.fields.forEach(function (f) {
-        if (f.id === 'founder_video_script') return;   // ours, not YC's
+        if (f.ours) return;   // not a YC field
         all += 1;
         if (f.required) req += 1;
       });

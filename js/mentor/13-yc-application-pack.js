@@ -567,6 +567,12 @@
       [['application', FORM.APPLICATION], ['profile', FORM.PROFILE]].forEach((pair) => {
         pair[1].forEach((g) => {
           g.fields.forEach((f) => {
+            // Ours, not YC's — the video teleprompter script is the
+            // only one today. Offering it to the matcher put "Script ·
+            // 60 seconds" in the founder's "couldn't find a box" list,
+            // which is true and useless: there is no box.
+            if (f.ours) return;
+
             // A video is not text, so it cannot travel in a payload of
             // strings — but dropping it silently was the worse bug. The
             // founder reads "48 answers ready to go across", sends them,
@@ -600,7 +606,11 @@
           });
         });
       });
-      return { version: FORM.version, at: new Date().toISOString(), fields };
+      // v tells the extension how to read this. A payload sent before
+      // the extension learned about recordings has no v and no video
+      // descriptors, and the popup can say "send again" rather than
+      // quietly behaving as though there were no video to attach.
+      return { v: 2, version: FORM.version, at: new Date().toISOString(), fields };
     }
 
     function downloadMarkdown() {

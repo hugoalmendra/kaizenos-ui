@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mock founder profile — matcher test fixture</title>
+  <style>
+    body { font: 15px/1.6 ui-sans-serif, system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #222; }
+    h1 { font-size: 19px; } h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #777; margin-top: 34px; }
+    .q { margin: 18px 0; }
+    .q > div:first-child, .q > label { font-weight: 600; margin-bottom: 5px; display: block; }
+    input, textarea, select { width: 100%; padding: 8px; font: inherit; border: 1px solid #bbb; border-radius: 4px; }
+    textarea { min-height: 64px; }
+    .note { color: #888; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Mock founder profile</h1>
+  <p class="note">The second of YC's two forms. Its only job in the test suite is to be
+    <em>different</em> from the application: if the matcher cannot tell these two pages apart it will
+    offer a date of birth to a question about revenue. Wording is close to but not identical to our
+    schema labels, same as the application fixture.</p>
+
+  <h2>Basics</h2>
+  <div class="q"><label for="n1">Full name</label><input id="n1" name="name"></div>
+  <div class="q"><label for="n2">Email address</label><input id="n2" type="email" name="email"></div>
+  <div class="q"><label for="n3">Date of birth</label><input id="n3" type="date" name="dob"></div>
+  <div class="q"><label for="n4">Phone number</label><input id="n4" type="tel" name="phone"></div>
+  <div class="q"><label for="n5">Gender</label><input id="n5" name="gender"></div>
+  <div class="q"><label for="n6">Which city do you currently live in?</label><input id="n6" name="city"></div>
+
+  <h2>Role</h2>
+  <div class="q"><label for="r1">What is your title, or your main responsibility if you have not set one?</label><input id="r1" name="title"></div>
+  <div class="q"><label for="r2">What percent equity do you have?</label><input id="r2" name="equity"></div>
+  <div class="q"><label for="r3">Are you a technical founder?</label>
+    <select id="r3" name="technical"><option value=""></option><option>Yes</option><option>No</option></select></div>
+
+  <h2>Background</h2>
+  <div class="q"><label for="b1">Your LinkedIn URL</label><input id="b1" name="linkedin"></div>
+  <div class="q"><label for="b2">Education</label><textarea id="b2" name="education"></textarea></div>
+  <div class="q"><label for="b3">Work history</label><textarea id="b3" name="work"></textarea></div>
+
+  <h2>Decoy — belongs to the application, must never be filled here</h2>
+  <div class="q"><label for="x1">Do you have revenue?</label><input id="x1" name="revenue"></div>
+  <div class="q"><label for="x2">What batch do you want to apply for?</label><input id="x2" name="batch"></div>
+</body>
+</html>

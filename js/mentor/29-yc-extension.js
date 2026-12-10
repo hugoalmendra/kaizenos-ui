@@ -37,6 +37,18 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[<>&"]/g, (c) => (
       { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
+    // Recordings are counted apart from answers, because they travel
+    // differently and they fail differently. An answer that does not
+    // cross is a box the founder types by hand; a video that does not
+    // cross is an application YC will not look at.
+    function videoState() {
+      try {
+        const p = window.kaisoYc && window.kaisoYc.payload && window.kaisoYc.payload();
+        const v = (p && Array.isArray(p.fields) ? p.fields : []).filter((f) => f.kind === 'video');
+        return { have: v.filter((f) => f.have).length, missing: v.filter((f) => !f.have && f.required).length };
+      } catch (e) { return { have: 0, missing: 0 }; }
+    }
+
     function answerCount() {
       try {
         const p = window.kaisoYc && window.kaisoYc.payload && window.kaisoYc.payload();
@@ -95,6 +107,7 @@
     // ── The card ───────────────────────────────────────────────
     function render() {
       const n = answerCount();
+      const vid = videoState();
 
       // Nothing installed and nothing drafted: say nothing.
       if (!present && !n) { mount.innerHTML = ''; return; }
@@ -138,7 +151,15 @@
         + '</div>'
         + (n
           ? '<p class="ycext-say">' + n + ' answer' + (n === 1 ? '' : 's')
-            + ' ready to go across. Your reviewer login never travels — type that one into YC by hand.</p>'
+            + (vid.have ? ' and ' + vid.have + ' recording' + (vid.have === 1 ? '' : 's') : '')
+            + ' ready to go across. Your reviewer login never travels — type that one into YC by hand.'
+            + (vid.missing
+              ? ' <b>No founder video recorded yet</b> — YC reads that before it reads a word.'
+              : '')
+            + (vid.have
+              ? ' Keep this tab open while you fill: the recording is pulled from here, not stored.'
+              : '')
+            + '</p>'
           : '<p class="ycext-say">Nothing drafted yet. Fill some answers below and this will have something to carry.</p>')
         + '<div class="ycext-row">'
         + '<button class="kbtn' + (n && !fresh ? ' primary' : '') + ' ycext-send" type="button"'
@@ -146,7 +167,9 @@
         + (fresh ? 'Sent · send again' : 'Send my answers to the extension') + '</button>'
         + '</div>'
         + (fresh
-          ? '<p class="ycext-next"><b>' + sent + ' sent.</b> Open your application at YC, then click the '
+          ? '<p class="ycext-next"><b>' + sent + ' sent'
+            + (vid.have ? ', plus ' + vid.have + ' recording' + (vid.have === 1 ? '' : 's') : '')
+            + '.</b> Open your application at YC, then click the '
             + 'KaizenOS icon in Chrome’s toolbar — take the dry run first, it shows what it '
             + 'would type without typing it. YC doesn’t allow edits after you submit, so read '
             + 'every field before you send it.</p>'
@@ -162,7 +185,19 @@
       try { payload = window.kaisoYc && window.kaisoYc.payload && window.kaisoYc.payload(); }
       catch (err) { payload = null; }
       if (!payload) return;
-      window.postMessage({ channel: CHANNEL, type: 'STASH', payload }, window.location.origin);
+
+      // The descriptors travel inside the payload and get written to the
+      // extension's session storage; the bytes travel beside it and are
+      // never written anywhere. bridge.js holds them in this tab's
+      // content script until the YC tab asks for them, which is why the
+      // card tells the founder to leave this tab open.
+      const videos = {};
+      (payload.fields || []).forEach((f) => {
+        if (f.kind !== 'video' || !f.have) return;
+        const t = window.KaisoYcVideo && window.KaisoYcVideo.get(f.record);
+        if (t && t.blob) videos[f.record] = t.blob;
+      });
+      window.postMessage({ channel: CHANNEL, type: 'STASH', payload, videos }, window.location.origin);
     });
 
     // The pack redraws as the founder fills it in, and the count on this

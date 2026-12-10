@@ -58,12 +58,27 @@ function paint(report) {
   const line = (f) => '<li>' + esc(f.label)
     + ' <em>' + f.confidence + '%' + (f.chars ? ' · ' + f.chars + ' chars' : '') + '</em></li>';
 
+  // Recordings get their own block, above the text, because this is
+  // the field a founder is most likely to assume was handled and most
+  // damaged by assuming it. Every state it can be in prints a line —
+  // including "not recorded", which is the one that matters.
+  const vids = (report.videos || []);
+  const vidBlock = vids.length
+    ? '<div class="group' + (vids.some((v) => v.state !== 'attached' && v.state !== 'would attach') ? ' w' : '') + '">'
+      + '<h4' + (vids.some((v) => v.state !== 'attached' && v.state !== 'would attach') ? ' class="w"' : '') + '>Video · ' + vids.length + '</h4>'
+      + '<ul>' + vids.map((v) => '<li>' + esc(v.label.slice(0, 60))
+        + ' <em>' + esc(v.state) + (v.mb ? ' · ' + esc(v.mb) : '')
+        + (v.why ? ' · ' + esc(v.why) : '') + '</em></li>').join('')
+      + '</ul></div>'
+    : '';
+
   reportEl.innerHTML =
     '<div class="tally">'
     + '<div><b>' + report.filled.length + '</b><span>' + (did ? 'filled' : 'would fill') + '</span></div>'
     + '<div class="w"><b>' + report.weak.length + '</b><span>check</span></div>'
     + '<div><b>' + report.unmatched.length + '</b><span>no match</span></div>'
     + '</div>'
+    + vidBlock
     + group(did ? 'Filled' : 'Would fill', report.filled, false, line)
     + group('Low confidence — read these first', report.weak, true, line)
     + group('Couldn\'t find a box — copy these by hand', report.unmatched, false,
@@ -84,24 +99,26 @@ async function boot() {
 
   const held = await send({ type: 'KAISO_YC_TAKE' });
   const payload = held && held.held && held.held.payload;
-  const n = payload && Array.isArray(payload.fields)
-    ? payload.fields.filter((f) => f && !f.sensitive && f.value && String(f.value).trim()).length
-    : 0;
+  const all = payload && Array.isArray(payload.fields) ? payload.fields : [];
+  const n = all.filter((f) => f && !f.sensitive && f.kind !== 'video'
+    && f.value && String(f.value).trim()).length;
+  const v = all.filter((f) => f && f.kind === 'video' && f.have).length;
+  const and = v ? ' and ' + v + ' recording' + (v === 1 ? '' : 's') : '';
 
-  if (!n) {
+  if (!n && !v) {
     setState('No answers yet. Open the YC panel in KaizenOS and press "Send my answers to the extension".', true);
     previewBtn.disabled = true;
     applyBtn.disabled = true;
     return;
   }
   if (!onYc) {
-    setState(n + ' answers ready. Open your application at apply.ycombinator.com and come back to this button.', true);
+    setState(n + ' answers' + and + ' ready. Open your application at apply.ycombinator.com and come back to this button.', true);
     previewBtn.disabled = true;
     applyBtn.disabled = true;
     return;
   }
 
-  setState(n + ' answers ready for this page.');
+  setState(n + ' answers' + and + ' ready for this page.');
   previewBtn.disabled = false;
   applyBtn.disabled = false;
 
@@ -112,7 +129,9 @@ async function boot() {
 async function go(mode) {
   previewBtn.disabled = true;
   applyBtn.disabled = true;
-  setState(mode === 'apply' ? 'Filling…' : 'Looking…');
+  setState(mode === 'apply'
+    ? 'Filling… a recording can take a few seconds to cross.'
+    : 'Looking…');
   const r = await toTab({ type: 'KAISO_YC_RUN', mode });
   if (!r || !r.ok) {
     setState('Could not reach the page. Reload the YC tab and try again.', true);
@@ -122,9 +141,11 @@ async function go(mode) {
   }
   paint(r.report);
   const rep = r.report;
+  const att = (rep.videos || []).filter((x) => x.state === 'attached' || x.state === 'would attach').length;
+  const vsay = (rep.videos || []).length ? ' ' + att + '/' + rep.videos.length + ' video.' : '';
   setState(mode === 'apply'
-    ? ('Filled ' + rep.filled.length + '. ' + rep.weak.length + ' need a read. Nothing was submitted.')
-    : ('Would fill ' + rep.filled.length + '. Nothing has been typed yet.'));
+    ? ('Filled ' + rep.filled.length + '.' + vsay + ' ' + rep.weak.length + ' need a read. Nothing was submitted.')
+    : ('Would fill ' + rep.filled.length + '.' + vsay + ' Nothing has been typed yet.'));
   previewBtn.disabled = false;
   applyBtn.disabled = false;
 }

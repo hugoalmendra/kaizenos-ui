@@ -51,6 +51,26 @@
   <div class="q"><div>Password</div><input id="s1" type="password" name="password"></div>
   <div class="q"><div>Login for the product, so we can try it</div><input id="s2" name="product_login"></div>
 
+  <h2>Uploads</h2>
+  <!-- u1: a plain, visible file input, worded close to but not the same as
+       our schema label ("Please record a one minute video introducing the
+       founder(s)."). -->
+  <div class="q"><label for="u1">Upload a one minute video introducing the founder(s)</label>
+    <input id="u1" type="file" accept="video/*"></div>
+
+  <!-- u2: the realistic case — the real input hidden behind a styled
+       dropzone, which is how most uploaders are built. Tests that the
+       matcher does not require the control to be visible and that the
+       badge lands on the zone rather than on a 0x0 box. -->
+  <div class="q"><div class="zone" style="border:1px dashed #666;padding:14px">
+      Attach a demo if you have one
+      <input id="u2" type="file" accept="video/*" style="display:none"></div></div>
+
+  <!-- u3: a decoy upload. Same kind of control, different subject, and
+       an accept list that is not video — it must not take the video. -->
+  <div class="q"><label for="u3">Upload your pitch deck (PDF)</label>
+    <input id="u3" type="file" accept=".pdf"></div>
+
   <h2>Decoys</h2>
   <div class="q"><div>Promo code</div><input id="d1" name="promo"></div>
   <div class="q"><div>How did you hear about us?</div><input id="d2" name="heard"></div>

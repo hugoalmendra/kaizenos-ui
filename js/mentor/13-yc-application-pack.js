@@ -602,7 +602,14 @@
             }
             const v = String(valueOf(f).value == null ? '' : valueOf(f).value).trim();
             if (!v) return;
-            fields.push({ id: f.id, form: pair[0], section: g.name, label: f.label, value: v, sensitive: false });
+            // yc is the name= of the box on YC's live form, or false
+            // when YC does not ask this at all. manual means YC's form
+            // takes it in a shape a single value cannot fill.
+            fields.push({
+              id: f.id, form: pair[0], section: g.name, label: f.label, value: v,
+              sensitive: false, yc: f.yc === undefined ? null : f.yc,
+              manual: f.manual || null,
+            });
           });
         });
       });

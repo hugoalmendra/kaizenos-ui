@@ -120,6 +120,38 @@ chance to put a date of birth or a phone number into some unrelated box.
 blocks submission until they are all complete, so co-founders still fill theirs
 by hand.
 
+## How a field is matched
+
+In order:
+
+1. **`yc` — the name of the box on YC's own form.** Each schema field carries the
+   `name=` attribute of the input it belongs in. Wording drifts between seasons
+   and our copy of it drifts faster; a form's field names do not, because YC's
+   backend reads them. When the schema knows the name, that is the answer and no
+   scoring happens.
+2. **Question text**, for anything with no anchor — token containment against
+   what the page asks, as described above.
+3. **The box's own name/id/autocomplete/type**, to break ties between
+   one-word labels.
+
+Captured against the live **Winter 2027** form: **21/21** application fields and
+**13/13** founder profile fields resolve by name, and both video dropzones match
+their question at 100%.
+
+`yc: false` marks a question KaizenOS asks that YC's current form does not — six
+on the application (users, revenue, legal entity, investment, fundraising, batch)
+and several on the profile (email, technical founder, school, exclusivity,
+education, work history). These are still worth drafting, and several are things
+YC asks at interview, so they stay in the pack. They are simply reported as *not
+on YC's form* rather than as the matcher failing.
+
+`manual` marks a field YC takes in a shape one value cannot fill — the date of
+birth is three separate boxes — so it is handed back rather than written wrongly.
+
+**When YC changes the form**, re-run the capture below and update `yc` in
+`26-yc-form-schema.js`. That is the maintenance this buys: a list of names to
+check once a season, instead of a matcher quietly missing half the form.
+
 ## Capturing the real form
 
 The wording in `26-yc-form-schema.js` is what KaizenOS believes YC asks. Where it
@@ -154,13 +186,17 @@ a hidden file input behind a dropzone attaches, a PDF upload decoy and a
 pre-attached file are left alone, cross-form decoys stay empty, and all five
 video failure paths return a sentence rather than silence.
 
-**Not verified: YC's real upload control.** Nobody here has seen the live form —
-it needs a login and an open round. If YC uses something other than a file input
-(a direct-to-storage widget, or a field that wants a link rather than a file),
-the matcher will report `no box` and the founder attaches it by hand. That is
-the designed failure and it is safe, but it means **the first person with access
-to a live application should run the dry run and read the video line** before
-trusting it. Capturing the real form is still the open task.
+**YC's upload control is now known.** Both videos are a hidden
+`input[type=file][accept="video/*"]` behind a dropzone whose own text reads
+"Drop here or browse". That string is why the founder video never attached: the
+matcher took the dropzone's text as the question and scored 0%. It now climbs
+past generic uploader text for file inputs and reaches the real question, which
+is word-for-word our schema label, so both score 100%.
+
+**Not verified: a real recording landing in YC's uploader.** The attach path is
+proven byte-for-byte against the fixture, and YC's control is an ordinary file
+input, but nobody has yet watched a real take go into the live form and be
+accepted. Do that on the dry run first.
 
 ## Before this goes to the Chrome Web Store
 

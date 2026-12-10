@@ -17,28 +17,32 @@
   <h1>Mock application form</h1>
   <p class="note">Not YC. A stand-in with the same <em>shape</em> — questions worded close to but not identical
     to our schema labels, a few decoys, a password field, and one box already answered — so the matcher can be
-    regression-tested without a YC account or an open round. Update the wording here when YC changes theirs.</p>
+    regression-tested without a YC account or an open round.</p>
+  <p class="note">The <code>name</code> attributes are the real ones from YC's Winter 2027 form, because that is
+    what the schema anchors to; the <em>wording</em> is deliberately not YC's, so the text fallback is still
+    being tested on every field the schema has no anchor for. Two decoy boxes, a PDF upload and a pre-answered
+    textarea check that it leaves alone what is not its business.</p>
 
   <h2>Company</h2>
-  <div class="q"><div>Company name</div><input id="c1" name="company_name"></div>
-  <div class="q"><div>Company url, if any</div><input id="c2" name="company_url"></div>
+  <div class="q"><div>Company name</div><input id="c1" name="name"></div>
+  <div class="q"><div>Company url, if any</div><input id="c2" name="url"></div>
   <div class="q">
     <label for="c3">Describe what your company does in 50 characters or less.</label>
-    <input id="c3" name="one_liner">
+    <input id="c3" name="describe">
   </div>
   <div class="q"><div>What is your company going to make? Please describe your product and what it does or will do.</div>
-    <textarea id="c4" name="what_make"></textarea></div>
+    <textarea id="c4" name="make"></textarea></div>
   <div class="q"><div>Where do you live now, and where would the company be based after YC?</div>
-    <input id="c5" name="where_live"></div>
+    <input id="c5" name="where"></div>
 
   <h2>Founders</h2>
   <div class="q"><div>Who writes code, or does other technical work on your product? Was any of it done by a non-founder? Please explain.</div>
-    <textarea id="f1" name="who_codes"></textarea></div>
+    <textarea id="f1" name="others2"></textarea></div>
   <div class="q"><div>How long have the founders known one another and how did you meet?</div>
     <textarea id="f2" name="how_met"></textarea></div>
 
   <h2>Progress</h2>
-  <div class="q"><div>How far along are you?</div><textarea id="p1" name="how_far"></textarea></div>
+  <div class="q"><div>How far along are you?</div><textarea id="p1" name="howfar"></textarea></div>
   <div class="q"><div>How many active users or customers do you have?</div><input id="p2" name="users"></div>
   <div class="q"><div>Do you have revenue?</div>
     <select id="p3" name="revenue"><option value=""></option><option>Yes</option><option>No</option></select></div>
@@ -49,7 +53,7 @@
 
   <h2>Must never be touched</h2>
   <div class="q"><div>Password</div><input id="s1" type="password" name="password"></div>
-  <div class="q"><div>Login for the product, so we can try it</div><input id="s2" name="product_login"></div>
+  <div class="q"><div>Login for the product, so we can try it</div><input id="s2" name="productCreds"></div>
 
   <h2>Uploads</h2>
   <!-- u1: a plain, visible file input, worded close to but not the same as

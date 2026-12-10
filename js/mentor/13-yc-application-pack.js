@@ -567,7 +567,29 @@
       [['application', FORM.APPLICATION], ['profile', FORM.PROFILE]].forEach((pair) => {
         pair[1].forEach((g) => {
           g.fields.forEach((f) => {
-            if (f.type === 'record') return;
+            // A video is not text, so it cannot travel in a payload of
+            // strings — but dropping it silently was the worse bug. The
+            // founder reads "48 answers ready to go across", sends them,
+            // and has no reason to think the one field that sinks
+            // applications was left behind. So the recording crosses as
+            // a description with no bytes: enough for the extension to
+            // find the right upload box, name the file, and say out loud
+            // when there is no take to attach. The bytes themselves are
+            // pulled from this tab later, only if an upload box is found.
+            if (f.type === 'record') {
+              const take = (window.KaisoYcVideo && window.KaisoYcVideo.get(f.record)) || null;
+              fields.push({
+                id: f.id, form: pair[0], section: g.name, label: f.label,
+                value: '', sensitive: false, kind: 'video', record: f.record,
+                required: !!f.required,
+                have: !!(take && take.blob),
+                bytes: take ? take.bytes : 0,
+                secs: take ? take.seconds : 0,
+                type: take && take.blob ? take.blob.type : '',
+                name: f.record + '-video.' + ((take && take.ext) || 'webm'),
+              });
+              return;
+            }
             if (NEVER_STORE.has(f.id)) {
               fields.push({ id: f.id, form: pair[0], section: g.name, label: f.label, value: '', sensitive: true });
               return;

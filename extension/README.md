@@ -69,6 +69,52 @@ customers do you have?") score 0 and are reported as no-match rather than
 guessed at — the conservative failure, which is the right one when there is no
 editing after submit.
 
+## The video
+
+YC's application has two recordings: a one-minute founder video (required — they
+watch it before reading a word) and an optional demo. KaizenOS records both in
+the browser, and the extension attaches them to the matching upload box.
+
+**The bytes are never stored.** They are not written to `chrome.storage`, not put
+in IndexedDB, and not saved to disk. The recording stays as a Blob in the
+KaizenOS tab, and the YC tab pulls it two megabytes at a time only once it has
+found an upload box to put it in. Practical consequence, which the card on the
+page says out loud: **leave the KaizenOS tab open while you fill the form.**
+Reload it and the recording is gone — it was only ever in memory, which is also
+true of KaizenOS itself.
+
+Every outcome prints a line in the popup, including the ones that are not
+successes:
+
+| What it says | What happened |
+| --- | --- |
+| `attached` | the file is on the field |
+| `would attach` | dry run; the recording was confirmed reachable, nothing was attached |
+| `not recorded` | there is no take — for the founder video this is called out as the field that sinks applications |
+| `no box` | no upload control on this page matched; attach it by hand |
+| `already attached` | a file was there; left alone |
+| `unreachable` / `failed` | the KaizenOS tab was closed or reloaded; send again from there |
+| `too big` | over YC's own 100 MB cap |
+
+Silence was the bug worth fixing here. Before this, a recording was dropped from
+the payload without a word, so the card could say "48 answers ready" and a
+founder could reasonably submit believing the video had been handled.
+
+## What is verified, and what is not
+
+Verified against `test-form.html`, including a 5 MB recording round-tripped
+through the chunked transport and compared byte-for-byte on arrival, a hidden
+file input behind a dropzone, a PDF upload decoy that was correctly left alone,
+and all five failure paths.
+
+**Not verified: YC's real upload control.** Nobody here has seen the live form —
+it needs a login and an open round. If YC uses something other than a file input
+(a direct-to-storage widget, or a field that wants a link rather than a file),
+the matcher will report `no box` and the founder attaches it by hand. That is
+the designed failure and it is safe, but it means **the first person with access
+to a live application should run the dry run and read the video line** before
+trusting it. Capturing the real form is still the open task.
+
 ## Before this goes to the Chrome Web Store
 
 - **Drop the localhost content-script matches** in `manifest.json`. They exist
@@ -78,6 +124,8 @@ editing after submit.
   Pages prototype).
 - Store review rejects unused permissions. This asks for `storage` and host
   access to `apply.ycombinator.com` only — keep it that way.
+- Drop the localhost entries from `host_permissions` as well as from the content
+  script matches; they are there so the test fixture can be driven locally.
 - Settle the Terms of Use question with YC first. YC's terms prohibit "data
   mining, robots, scraping or similar data gathering or extraction methods" —
   which reads as being about extraction, not about filling a form the founder

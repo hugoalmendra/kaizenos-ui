@@ -22,6 +22,16 @@ document.documentElement.setAttribute('data-kaiso-yc-ext', VERSION);
 // And an event, for a page that is already listening rather than polling.
 window.dispatchEvent(new CustomEvent('kaiso:yc-ext-ready', { detail: { version: VERSION } }));
 
+// The recordings, held by reference in this tab and nowhere else.
+//
+// They are deliberately not copied into chrome.storage: a founder video
+// is tens of megabytes of their face, and an extension that writes that
+// to disk has quietly become a thing that keeps your video. Holding the
+// Blob here means it lives exactly as long as this tab does, and the
+// YC tab pulls it a slice at a time only if it actually finds an upload
+// box to put it in.
+let VIDEOS = Object.create(null);
+
 window.addEventListener('message', (e) => {
   // Same-window messages only. A payload arriving from an iframe or
   // another origin is not something this extension should carry.
@@ -35,6 +45,12 @@ window.addEventListener('message', (e) => {
   }
 
   if (d.type === 'STASH') {
+    VIDEOS = Object.create(null);
+    if (d.videos && typeof d.videos === 'object') {
+      Object.keys(d.videos).forEach((k) => {
+        if (d.videos[k] instanceof Blob) VIDEOS[k] = d.videos[k];
+      });
+    }
     chrome.runtime.sendMessage({ type: 'KAISO_YC_STASH', payload: d.payload }, (res) => {
       // Count what can actually be typed, not what travelled. A
       // never-stored field crosses as a label with no value so the
@@ -48,4 +64,45 @@ window.addEventListener('message', (e) => {
       }, window.location.origin);
     });
   }
+});
+
+// ─── Serving the recording to the other tab ──────────────────
+// Asked by the worker, which is relaying for fill.js on YC's page.
+// A slice at a time, because extension messages are JSON: bytes have
+// to go across base64'd, and sending forty megabytes as one string is
+// how you get a dropped message and no explanation.
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || typeof msg.type !== 'string') return false;
+
+  if (msg.type === 'KAISO_YC_FORGET_VIDEOS') {
+    VIDEOS = Object.create(null);
+    reply({ ok: true });
+    return false;
+  }
+
+  if (msg.type === 'KAISO_YC_VIDEO_META') {
+    const out = {};
+    Object.keys(VIDEOS).forEach((k) => {
+      out[k] = { size: VIDEOS[k].size, type: VIDEOS[k].type || '' };
+    });
+    reply({ ok: true, videos: out });
+    return false;
+  }
+
+  if (msg.type === 'KAISO_YC_VIDEO_SLICE') {
+    const b = VIDEOS[msg.record];
+    // The usual cause is a reload of this tab since the answers were
+    // sent: the Blob was in memory and memory is what a reload clears.
+    if (!b) { reply({ ok: false, why: 'no-recording-in-this-tab' }); return false; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const s = String(fr.result);
+      reply({ ok: true, b64: s.slice(s.indexOf(',') + 1), size: b.size, type: b.type || '' });
+    };
+    fr.onerror = () => reply({ ok: false, why: 'read-failed' });
+    fr.readAsDataURL(b.slice(msg.start, msg.end));
+    return true;   // async reply
+  }
+
+  return false;
 });

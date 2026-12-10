@@ -194,20 +194,188 @@ function clearMarks() {
   });
 }
 
+/* ── The recording ──────────────────────────────────────────── */
+
+// A file input is the one control that is usually invisible on
+// purpose: uploaders hide the real input behind a styled dropzone and
+// drive it from a label. So this deliberately does not ask whether it
+// can be seen — the test that matters is whether it accepts a file.
+function uploadable(el) {
+  return el.tagName === 'INPUT'
+    && (el.type || '').toLowerCase() === 'file'
+    && el.isConnected
+    && !el.disabled;
+}
+
+// Something the founder can actually look at, to hang the badge on.
+// The input itself is often a 0×0 box in a corner, and a badge there
+// points at nothing.
+function anchorFor(el) {
+  let n = el;
+  for (let i = 0; n && i < 6; i += 1, n = n.parentElement) if (visible(n)) return n;
+  return el;
+}
+
+const CHUNK = 2 * 1024 * 1024;        // raw bytes per round trip
+const YC_MAX = 100 * 1024 * 1024;     // YC's own stated cap
+
+function ask(msg) {
+  return new Promise((res) => {
+    chrome.runtime.sendMessage(msg, (r) => { void chrome.runtime.lastError; res(r || null); });
+  });
+}
+
+function b64bytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Pulled a slice at a time from the KaizenOS tab, which still holds the
+// only copy. Extension messages are JSON, so the bytes come across
+// base64'd; one forty-megabyte string would be a dropped message with
+// no explanation, and twenty two-megabyte ones are merely slow.
+async function pull(record, size) {
+  const parts = [];
+  let type = '';
+  for (let start = 0; start < size; start += CHUNK) {
+    const end = Math.min(size, start + CHUNK);
+    /* eslint-disable no-await-in-loop */
+    const r = await ask({ type: 'KAISO_YC_VIDEO_SLICE', record, start, end });
+    /* eslint-enable no-await-in-loop */
+    if (!r || !r.ok) throw new Error((r && r.why) || 'slice-failed');
+    type = r.type || type;
+    parts.push(b64bytes(r.b64));
+  }
+  return new Blob(parts, { type: type || 'video/webm' });
+}
+
+function attach(input, file) {
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  try { input.files = dt.files; } catch (e) { /* fall through to the drop */ }
+  if (input.files && input.files.length) {
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  // Nothing stuck, so the page is probably a dropzone that only listens
+  // for a drag. Safe to try precisely because nothing stuck: there is
+  // no file on the input to duplicate.
+  const zone = anchorFor(input);
+  const dt2 = new DataTransfer();
+  dt2.items.add(file);
+  ['dragenter', 'dragover', 'drop'].forEach((t) => {
+    zone.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt2 }));
+  });
+  return !!(input.files && input.files.length);
+}
+
+const mb = (n) => (n / (1024 * 1024)).toFixed(1) + ' MB';
+
+// One recording against the whole form. Returns the line the popup
+// shows; every path through it returns one, because "nothing was said
+// about the video" is how a founder submits without a video.
+async function placeVideo(f, controls, taken, mode) {
+  const row = { label: f.label, name: f.name, mb: f.bytes ? mb(f.bytes) : '' };
+
+  if (!f.have) {
+    row.state = 'not recorded';
+    row.why = f.required
+      ? 'YC watches this before reading a word — record it in KaizenOS'
+      : 'optional, and not recorded';
+    return row;
+  }
+  if (f.bytes > YC_MAX) {
+    row.state = 'too big';
+    row.why = 'over YC\u2019s 100 MB limit — record a shorter take';
+    return row;
+  }
+
+  let best = null; let bestScore = 0;
+  controls.forEach((el) => {
+    if (taken.has(el)) return;
+    let sc = score(f.label, questionFor(el));
+    // An accept list naming video is the page agreeing with us about
+    // what this box is for. It corroborates the wording; it does not
+    // replace it, or every upload box on the page would look like this.
+    if (/video/i.test(el.getAttribute('accept') || '')) sc = Math.min(1, sc + 0.25);
+    if (sc > bestScore) { bestScore = sc; best = el; }
+  });
+
+  if (!best || bestScore < WEAK) {
+    row.state = 'no box';
+    row.why = 'no upload box here matched — attach it by hand';
+    row.confidence = Math.round(bestScore * 100);
+    return row;
+  }
+  if (best.files && best.files.length) {
+    row.state = 'already attached';
+    row.why = 'a file is already on this field — left alone';
+    return row;
+  }
+
+  taken.add(best);
+  row.confidence = Math.round(bestScore * 100);
+  const weak = bestScore < STRONG;
+  const anchor = anchorFor(best);
+
+  if (mode !== 'apply') {
+    // A dry run must not move forty megabytes, but it must not promise
+    // a video it cannot reach either. Ask whether the recording is
+    // still in the KaizenOS tab; that is the failure worth predicting.
+    const meta = await ask({ type: 'KAISO_YC_VIDEO_META' });
+    const got = meta && meta.ok && meta.videos && meta.videos[f.record];
+    row.state = got ? 'would attach' : 'unreachable';
+    if (!got) {
+      row.why = 'the KaizenOS tab no longer holds it — reopen it and send again';
+      return row;
+    }
+    anchor.classList.add(weak ? 'kaiso-yc-weak' : 'kaiso-yc-did');
+    flag(anchor, weak ? 'check this' : 'would attach', weak);
+    return row;
+  }
+
+  try {
+    const blob = await pull(f.record, f.bytes);
+    const ok = attach(best, new File([blob], f.name, { type: blob.type || 'video/webm' }));
+    if (!ok) {
+      row.state = 'failed';
+      row.why = 'the page would not take the file — attach it by hand';
+      return row;
+    }
+    row.state = 'attached';
+    anchor.classList.add(weak ? 'kaiso-yc-weak' : 'kaiso-yc-did');
+    flag(anchor, weak ? 'check this' : 'attached', weak);
+  } catch (e) {
+    row.state = 'failed';
+    row.why = String(e && e.message) === 'no-recording-in-this-tab'
+      ? 'the KaizenOS tab was reloaded and lost it — send again from there'
+      : 'could not read it from the KaizenOS tab — attach it by hand';
+  }
+  return row;
+}
+
 /* ── The pass ───────────────────────────────────────────────── */
 
-function run(payload, mode) {
-  const fields = (payload && Array.isArray(payload.fields) ? payload.fields : [])
-    .filter((f) => f && !f.sensitive && typeof f.value === 'string' && f.value.trim());
+async function run(payload, mode) {
+  const all = (payload && Array.isArray(payload.fields) ? payload.fields : []);
+  const fields = all
+    .filter((f) => f && !f.sensitive && f.kind !== 'video'
+      && typeof f.value === 'string' && f.value.trim());
+  const records = all.filter((f) => f && f.kind === 'video');
 
   const controls = Array.from(document.querySelectorAll('input,textarea,select')).filter(fillable);
+  const uploads = Array.from(document.querySelectorAll('input[type=file]')).filter(uploadable);
 
   const report = {
     mode, at: Date.now(),
     url: location.href,
     controls: controls.length,
+    uploads: uploads.length,
     offered: fields.length,
-    filled: [], weak: [], unmatched: [], occupied: [], skipped: [],
+    filled: [], weak: [], unmatched: [], occupied: [], skipped: [], videos: [],
   };
 
   (payload && Array.isArray(payload.fields) ? payload.fields : [])
@@ -256,6 +424,15 @@ function run(payload, mode) {
     (weak ? report.weak : report.filled).push(entry);
   });
 
+  // The recordings last, so the badges from the text pass are already
+  // on the page while the bytes are still crossing.
+  const tookUp = new Set();
+  for (let i = 0; i < records.length; i += 1) {
+    /* eslint-disable no-await-in-loop */
+    report.videos.push(await placeVideo(records[i], uploads, tookUp, mode));
+    /* eslint-enable no-await-in-loop */
+  }
+
   if (report.filled.length || report.weak.length) {
     const first = document.querySelector('.kaiso-yc-did,.kaiso-yc-weak');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -271,7 +448,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     chrome.runtime.sendMessage({ type: 'KAISO_YC_TAKE' }, (res) => {
       const held = res && res.held;
       if (!held || !held.payload) { reply({ ok: false, why: 'nothing-held' }); return; }
-      reply({ ok: true, report: run(held.payload, msg.mode === 'apply' ? 'apply' : 'preview') });
+      run(held.payload, msg.mode === 'apply' ? 'apply' : 'preview')
+        .then((report) => reply({ ok: true, report }))
+        .catch((e) => reply({ ok: false, why: String(e && e.message) || 'failed' }));
     });
     return true;
   }

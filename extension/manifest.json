@@ -5,7 +5,12 @@
   "description": "Fills your Y Combinator application with the answers you drafted in KaizenOS. You review every field and you press Submit — this never submits for you.",
   "permissions": ["storage"],
   "host_permissions": [
-    "https://apply.ycombinator.com/*"
+    "https://apply.ycombinator.com/*",
+    "https://hugoalmendra.github.io/kaizenos-ui/*",
+    "http://localhost/*",
+    "http://localhost:*/*",
+    "http://127.0.0.1/*",
+    "http://127.0.0.1:*/*"
   ],
   "background": { "service_worker": "background.js" },
   "icons": {

@@ -50,6 +50,13 @@
     // script runs. Ours may run first or second depending on the page,
     // so all three of attribute, event and a poll are used, and the
     // poll gives up rather than spinning for the life of the session.
+    //
+    // When all three fail there is one cause worth naming out loud, and
+    // no amount of polling fixes it: Chrome injects a content script
+    // only into tabs opened after the extension was installed. A
+    // founder who installs it and returns to the tab they already had
+    // open sees an install card and concludes the thing is broken. So
+    // the not-installed card carries a reload, not just instructions.
     function readFlag() {
       const v = document.documentElement.getAttribute('data-kaiso-yc-ext');
       if (!v || present) return;
@@ -114,6 +121,9 @@
               + '</ol>'
               + '<p class="ycext-note">Not on the Chrome Web Store yet, so it installs by hand for now. '
               + 'Chrome only — copy and paste below works everywhere.</p></details>')
+          + '<p class="ycext-back">Already installed it? '
+          + '<button type="button" class="ycext-reload">Reload this page</button> — Chrome '
+          + 'only connects an extension to tabs you opened after installing it.</p>'
           + '</div>';
         return;
       }
@@ -145,6 +155,7 @@
     }
 
     mount.addEventListener('click', (e) => {
+      if (e.target.closest('.ycext-reload')) { window.location.reload(); return; }
       const btn = e.target.closest('.ycext-send');
       if (!btn || btn.disabled) return;
       let payload = null;

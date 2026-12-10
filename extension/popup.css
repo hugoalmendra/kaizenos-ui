@@ -88,3 +88,36 @@ body {
   text-decoration: underline; cursor: pointer;
 }
 .link:hover { color: var(--gold); }
+
+/* Which of YC's two forms. Auto is first and is the default because
+   the page can usually be identified by what it asks; the explicit
+   choices are there for when it cannot, and so the founder is never
+   arguing with a guess they can't override. */
+.which {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+.seg {
+  flex: 1;
+  font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: .04em;
+  padding: 7px 4px;
+  cursor: pointer;
+  color: rgba(234, 227, 200, .55);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(200, 168, 78, .18);
+  border-radius: 4px;
+}
+.seg:hover { color: #eae3c8; }
+.seg.on {
+  color: #1b1403;
+  background: #c8a84e;
+  border-color: #c8a84e;
+}
+.which-say {
+  margin: -4px 0 8px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(234, 227, 200, .45);
+}

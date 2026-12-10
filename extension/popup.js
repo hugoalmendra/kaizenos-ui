@@ -16,6 +16,8 @@ const applyBtn = $('apply');
 
 let tabId = null;
 let onYc = false;
+let form = 'auto';
+let stale = false;
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[<>&"]/g, (c) => (
@@ -72,8 +74,18 @@ function paint(report) {
       + '</ul></div>'
     : '';
 
+  const named = report.form === 'profile' ? 'founder profile' : 'application';
+  const head = '<p class="which-say">Read as YC\u2019s <b>' + named + '</b>'
+    + (report.chosen === 'auto'
+      ? ' — chosen by what this page asks for (' + report.fit.application
+        + ' application answers fit here, ' + report.fit.profile + ' profile). '
+        + 'Wrong? Pick the other one above.'
+      : ' — your choice.')
+    + '</p>';
+
   reportEl.innerHTML =
-    '<div class="tally">'
+    head
+    + '<div class="tally">'
     + '<div><b>' + report.filled.length + '</b><span>' + (did ? 'filled' : 'would fill') + '</span></div>'
     + '<div class="w"><b>' + report.weak.length + '</b><span>check</span></div>'
     + '<div><b>' + report.unmatched.length + '</b><span>no match</span></div>'
@@ -99,6 +111,7 @@ async function boot() {
 
   const held = await send({ type: 'KAISO_YC_TAKE' });
   const payload = held && held.held && held.held.payload;
+  stale = !!(payload && !payload.v);
   const all = payload && Array.isArray(payload.fields) ? payload.fields : [];
   const n = all.filter((f) => f && !f.sensitive && f.kind !== 'video'
     && f.value && String(f.value).trim()).length;
@@ -118,7 +131,11 @@ async function boot() {
     return;
   }
 
-  setState(n + ' answers' + and + ' ready for this page.');
+  setState(stale
+    ? (n + ' answers ready, but they were sent before the extension could carry a '
+       + 'video. Send again from KaizenOS to include the recordings.')
+    : (n + ' answers' + and + ' ready. Pick a form below, or let it work out which page this is.'),
+  stale);
   previewBtn.disabled = false;
   applyBtn.disabled = false;
 
@@ -132,7 +149,7 @@ async function go(mode) {
   setState(mode === 'apply'
     ? 'Filling… a recording can take a few seconds to cross.'
     : 'Looking…');
-  const r = await toTab({ type: 'KAISO_YC_RUN', mode });
+  const r = await toTab({ type: 'KAISO_YC_RUN', mode, form });
   if (!r || !r.ok) {
     setState('Could not reach the page. Reload the YC tab and try again.', true);
     previewBtn.disabled = false;
@@ -143,12 +160,20 @@ async function go(mode) {
   const rep = r.report;
   const att = (rep.videos || []).filter((x) => x.state === 'attached' || x.state === 'would attach').length;
   const vsay = (rep.videos || []).length ? ' ' + att + '/' + rep.videos.length + ' video.' : '';
+  const on = rep.form === 'profile' ? ' on the founder profile' : '';
   setState(mode === 'apply'
-    ? ('Filled ' + rep.filled.length + '.' + vsay + ' ' + rep.weak.length + ' need a read. Nothing was submitted.')
-    : ('Would fill ' + rep.filled.length + '.' + vsay + ' Nothing has been typed yet.'));
+    ? ('Filled ' + rep.filled.length + on + '.' + vsay + ' ' + rep.weak.length + ' need a read. Nothing was submitted.')
+    : ('Would fill ' + rep.filled.length + on + '.' + vsay + ' Nothing has been typed yet.'));
   previewBtn.disabled = false;
   applyBtn.disabled = false;
 }
+
+document.getElementById('which').addEventListener('click', (e) => {
+  const b = e.target.closest('.seg');
+  if (!b) return;
+  form = b.dataset.form;
+  document.querySelectorAll('.seg').forEach((n) => n.classList.toggle('on', n === b));
+});
 
 previewBtn.addEventListener('click', () => go('preview'));
 applyBtn.addEventListener('click', () => go('apply'));

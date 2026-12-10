@@ -100,12 +100,59 @@ Silence was the bug worth fixing here. Before this, a recording was dropped from
 the payload without a word, so the card could say "48 answers ready" and a
 founder could reasonably submit believing the video had been handled.
 
+## YC's two forms
+
+YC asks for an **application** (about the company) and a **founder profile** per
+founder. They are different pages and the answers are not interchangeable. The
+extension fills either one.
+
+It works out which page you are on by asking the page rather than by reading the
+URL: it scores both sets of answers against the questions on screen and uses
+whichever fits. The popup says which it chose and why, and `Auto / Application /
+Founder profile` lets you overrule it when the guess is wrong.
+
+Before this, both sets were offered to whichever page was open. That produced a
+long "couldn't find a box" list — a founder profile's worth of questions that
+were never going to be on the application page — and, worse, gave the matcher a
+chance to put a date of birth or a phone number into some unrelated box.
+
+**Known limit:** KaizenOS holds one founder profile. YC wants one per founder and
+blocks submission until they are all complete, so co-founders still fill theirs
+by hand.
+
+## Capturing the real form
+
+The wording in `26-yc-form-schema.js` is what KaizenOS believes YC asks. Where it
+drifts from YC's real wording, the matcher reports `no match` and the founder
+copies by hand — safe, but it is the main thing standing between this and a form
+that fills in one press.
+
+To close the gap, open the real form while signed in and run this in the browser
+console. It collects **questions only — no answers, no values**:
+
+```js
+copy(JSON.stringify([...document.querySelectorAll('input,textarea,select')].map((e) => ({
+  tag: e.tagName, type: e.type, name: e.name, id: e.id,
+  label: (document.querySelector(`label[for="${CSS.escape(e.id || '~')}"]`)?.innerText
+    || e.closest('label')?.innerText
+    || e.getAttribute('aria-label')
+    || e.closest('div,fieldset,section')?.innerText || '')
+    .replace(/\s+/g, ' ').trim().slice(0, 200),
+  options: e.tagName === 'SELECT' ? [...e.options].map((o) => o.text) : undefined,
+})), null, 1))
+```
+
+Run it once on the application and once on a founder profile. The labels go into
+the schema; the control names improve the tie-breaking described above.
+
 ## What is verified, and what is not
 
-Verified against `test-form.html`, including a 5 MB recording round-tripped
-through the chunked transport and compared byte-for-byte on arrival, a hidden
-file input behind a dropzone, a PDF upload decoy that was correctly left alone,
-and all five failure paths.
+Verified against `test-form.html` (the application) and `test-profile.html` (the
+founder profile): auto-detection picks the right form on both, a 5 MB recording
+round-trips through the chunked transport and compares byte-for-byte on arrival,
+a hidden file input behind a dropzone attaches, a PDF upload decoy and a
+pre-attached file are left alone, cross-form decoys stay empty, and all five
+video failure paths return a sentence rather than silence.
 
 **Not verified: YC's real upload control.** Nobody here has seen the live form —
 it needs a login and an open round. If YC uses something other than a file input

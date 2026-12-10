@@ -59,10 +59,27 @@ function score(a, b) {
   const base = hit / Math.min(A.size, B.size);
   // Exact wording is worth more than the token overlap can express.
   if (norm(a) === norm(b)) return 1;
-  // A long shared run of words is strong evidence; penalise a match
-  // that only agrees on two common words.
-  const floor = hit < 2 ? 0 : base;
-  return Math.min(1, floor);
+  // A single shared word between two long questions is a coincidence,
+  // so two hits are required — but only when there are two to be had.
+  // Demanding them unconditionally scored "Name", "Email" and "Gender"
+  // at zero against every box on the page, because a one-word label
+  // cannot agree twice. That is most of a founder profile.
+  if (hit < 2 && Math.min(A.size, B.size) > 1) return 0;
+  return Math.min(1, base);
+}
+
+// What the control calls itself. A one-word label matches too many
+// questions on wording alone — "Name" fits "Full name" and "Company
+// name" equally — so the tie is broken by whether the box's own name,
+// id, autocomplete or type says the same word. A box called "name" is
+// the name box; one called "company_name" is not.
+function corroborate(label, el) {
+  const mine = norm(label);
+  if (!mine) return 0;
+  const keys = [el.name, el.id, el.getAttribute('autocomplete'), el.type]
+    .filter(Boolean)
+    .map((x) => norm(String(x).replace(/[_\-[\]]+/g, ' ')));
+  return keys.some((k) => k === mine) ? 0.3 : 0;
 }
 
 const STRONG = 0.75;
@@ -357,29 +374,68 @@ async function placeVideo(f, controls, taken, mode) {
   return row;
 }
 
+/* ── Which of YC's two forms is this? ───────────────────────── */
+
+// YC asks for an application and, separately, a profile per founder.
+// They are different pages, and the answers are not interchangeable:
+// offering "Date of birth" to the application page produced a list of
+// two dozen things that could not find a box, and — worse — gave the
+// matcher two dozen more chances to put a founder's phone number in
+// some unrelated text box.
+//
+// The page does not announce which one it is, and guessing from the
+// URL would break the first time YC changes a path. So ask the page
+// the only question that matters: of these answers, how many find a
+// box here? The set that fits is the set that belongs.
+function probe(fields, controls) {
+  let strong = 0;
+  fields.forEach((f) => {
+    let b = 0;
+    controls.forEach((el) => {
+      const sc = Math.min(1, score(f.label, questionFor(el)) + corroborate(f.label, el));
+      if (sc > b) b = sc;
+    });
+    if (b >= STRONG) strong += 1;
+  });
+  return strong;
+}
+
 /* ── The pass ───────────────────────────────────────────────── */
 
-async function run(payload, mode) {
+async function run(payload, mode, want) {
   const all = (payload && Array.isArray(payload.fields) ? payload.fields : []);
-  const fields = all
-    .filter((f) => f && !f.sensitive && f.kind !== 'video'
-      && typeof f.value === 'string' && f.value.trim());
-  const records = all.filter((f) => f && f.kind === 'video');
+  const answers = all.filter((f) => f && !f.sensitive && f.kind !== 'video'
+    && typeof f.value === 'string' && f.value.trim());
 
   const controls = Array.from(document.querySelectorAll('input,textarea,select')).filter(fillable);
   const uploads = Array.from(document.querySelectorAll('input[type=file]')).filter(uploadable);
 
+  // Pick the form, by asking the page rather than by reading the URL.
+  const ofForm = (list, which) => list.filter((f) => (f.form || 'application') === which);
+  let form = (want === 'application' || want === 'profile') ? want : null;
+  const fit = {
+    application: probe(ofForm(answers, 'application'), controls),
+    profile: probe(ofForm(answers, 'profile'), controls),
+  };
+  if (!form) form = fit.profile > fit.application ? 'profile' : 'application';
+
+  const fields = ofForm(answers, form);
+  const records = ofForm(all.filter((f) => f && f.kind === 'video'), form);
+
   const report = {
     mode, at: Date.now(),
     url: location.href,
+    form,
+    chosen: (want === 'application' || want === 'profile') ? 'you' : 'auto',
+    fit,
     controls: controls.length,
     uploads: uploads.length,
     offered: fields.length,
+    held: answers.length,
     filled: [], weak: [], unmatched: [], occupied: [], skipped: [], videos: [],
   };
 
-  (payload && Array.isArray(payload.fields) ? payload.fields : [])
-    .filter((f) => f && f.sensitive)
+  ofForm(all.filter((f) => f && f.sensitive), form)
     .forEach((f) => report.skipped.push({ label: f.label, why: 'KaizenOS marks this as never-stored — type it by hand' }));
 
   clearMarks();
@@ -387,12 +443,13 @@ async function run(payload, mode) {
   // Best control per field, and never the same control twice.
   const taken = new Set();
   fields.forEach((f) => {
-    let best = null; let bestScore = 0;
+    let best = null; let bestRaw = 0;
     controls.forEach((el) => {
       if (taken.has(el)) return;
-      const s = score(f.label, questionFor(el));
-      if (s > bestScore) { bestScore = s; best = el; }
+      const s = score(f.label, questionFor(el)) + corroborate(f.label, el);
+      if (s > bestRaw) { bestRaw = s; best = el; }
     });
+    const bestScore = Math.min(1, bestRaw);
 
     if (!best || bestScore < WEAK) {
       report.unmatched.push({ label: f.label, best: Math.round(bestScore * 100) });
@@ -448,7 +505,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     chrome.runtime.sendMessage({ type: 'KAISO_YC_TAKE' }, (res) => {
       const held = res && res.held;
       if (!held || !held.payload) { reply({ ok: false, why: 'nothing-held' }); return; }
-      run(held.payload, msg.mode === 'apply' ? 'apply' : 'preview')
+      run(held.payload, msg.mode === 'apply' ? 'apply' : 'preview', msg.form)
         .then((report) => reply({ ok: true, report }))
         .catch((e) => reply({ ok: false, why: String(e && e.message) || 'failed' }));
     });

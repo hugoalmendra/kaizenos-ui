@@ -1,10 +1,11 @@
   /* ─── Forged landing page preview ─────────────────────────── */
+  /* The document sizes itself from its own width, not the window's,
+     so the phone switch in 42-landing-viewport.css gets the real
+     narrow layout and a real phone gets it without a second rule.
+     Everything below is written narrow-first and steps up. */
   .land-doc {
     border: 1px solid rgba(200, 168, 78, 0.2); border-radius: 16px; overflow: hidden;
     background: linear-gradient(180deg, #0c0a12 0%, #06050a 100%);
-    /* The page reflows on its own width rather than the window's, so
-       the phone preview in 42-landing-viewport.css is the real narrow
-       layout and a real phone gets it without a second rule. */
     container-type: inline-size;
   }
   .land-hero {
@@ -33,7 +34,10 @@
     font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase;
     color: var(--gold-bright); margin: 0 0 10px;
   }
-  .land-body { font-size: 13px; line-height: 1.6; color: rgba(234, 227, 200, 0.78); margin: 0; }
+  /* Prose stops at a reading measure however wide the page gets. A
+     landing page earns its width with the hero and the cards, not by
+     running a paragraph to a hundred and fifty characters. */
+  .land-body { font-size: 13px; line-height: 1.6; color: rgba(234, 227, 200, 0.78); margin: 0; max-width: 68ch; }
   /* Four segments in three fixed columns is three and an orphan at
      every width. Let the row count follow the room. */
   .land-feats {
@@ -57,7 +61,35 @@
     padding: 18px 24px; text-align: center; font-size: 10px; letter-spacing: 0.08em;
     color: rgba(234, 227, 200, 0.45);
   }
+
+  /* ── Phone column ── */
   @container (max-width: 560px) {
     .land-feats { grid-template-columns: 1fr; }
     .land-hero h1 { font-size: 22px; }
+  }
+
+  /* ── Desktop page ──────────────────────────────────────────
+     Past this width the document stops being a panel with a page in
+     it and starts being the page. The hero takes the room, the four
+     segments sit in one row the way they do on the shipped site, and
+     the type steps up to match. These are the export's proportions
+     in the stage's palette, so the preview and the file agree. */
+  @container (min-width: 900px) {
+    .land-hero { padding: 64px 32px 56px; }
+    .land-logo { font-size: 12px; margin-bottom: 18px; }
+    .land-hero h1 { font-size: 40px; line-height: 1.15; max-width: 900px; margin: 0 auto 14px; }
+    .land-tag { font-size: 17px; max-width: 560px; margin-bottom: 28px; }
+    .land-cta { font-size: 11px; padding: 14px 30px; }
+    .land-block { padding: 40px 32px; }
+    .land-lbl { font-size: 10px; margin-bottom: 14px; }
+    .land-body { font-size: 15px; }
+    .land-feats { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
+    .land-feat { padding: 16px; border-radius: 14px; }
+    .land-feat b { font-size: 12.5px; margin-bottom: 7px; }
+    .land-feat span { font-size: 12px; }
+    .land-stats { gap: 14px; }
+    .land-stat { padding: 18px 12px; border-radius: 14px; }
+    .land-stat b { font-size: 26px; margin-bottom: 4px; }
+    .land-stat span { font-size: 9px; }
+    .land-foot { padding: 28px 32px; font-size: 11px; }
   }

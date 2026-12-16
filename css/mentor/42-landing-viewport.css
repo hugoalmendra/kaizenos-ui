@@ -1,0 +1,42 @@
+  /* ─── Landing page · desktop and phone preview ─────────────── */
+  /* A landing page is read on both, and the one place a forged page
+     usually breaks is the narrow column. The preview reflows to a
+     phone width rather than scaling a picture of the desktop view, so
+     what the founder checks is the layout that would really ship.
+     Everything else about the document is unchanged -- this is a way
+     of looking at it, not a second version of it. */
+  .land-vp { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+  .land-vp-lbl {
+    font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: rgba(234, 227, 200, 0.3); margin-right: 2px;
+  }
+  .land-vp button {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 10.5px; padding: 5px 10px; cursor: pointer;
+    border-radius: 7px; color: rgba(234, 227, 200, 0.5);
+    border: 1px solid rgba(200, 168, 78, 0.16); background: none;
+  }
+  .land-vp button:hover { color: var(--gold-bright); }
+  .land-vp button.on {
+    color: var(--gold-bright); border-color: rgba(200, 168, 78, 0.45);
+    background: rgba(200, 168, 78, 0.08);
+  }
+  .land-vp svg { width: 13px; height: 13px; flex: none; }
+
+  /* The stage narrows the column by padding rather than by setting a
+     width on the document, so the document itself stays an ordinary
+     block and the change animates without the panel jumping. */
+  .land-stage { transition: padding 0.28s ease; }
+  .land-stage.is-phone { padding: 0 max(0px, calc((100% - 390px) / 2)); }
+  .land-stage.is-phone .land-doc {
+    border-radius: 26px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  /* On a real phone the panel is already the narrow column, so the
+     choice has nothing to offer and the stage is left alone. */
+  @media (max-width: 560px) {
+    .land-vp { display: none; }
+    .land-stage.is-phone { padding: 0; }
+    .land-stage.is-phone .land-doc { border-radius: 16px; box-shadow: none; }
+  }

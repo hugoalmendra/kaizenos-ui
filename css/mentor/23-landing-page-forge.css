@@ -2,6 +2,10 @@
   .land-doc {
     border: 1px solid rgba(200, 168, 78, 0.2); border-radius: 16px; overflow: hidden;
     background: linear-gradient(180deg, #0c0a12 0%, #06050a 100%);
+    /* The page reflows on its own width rather than the window's, so
+       the phone preview in 42-landing-viewport.css is the real narrow
+       layout and a real phone gets it without a second rule. */
+    container-type: inline-size;
   }
   .land-hero {
     text-align: center; padding: 36px 24px 32px;
@@ -53,7 +57,7 @@
     padding: 18px 24px; text-align: center; font-size: 10px; letter-spacing: 0.08em;
     color: rgba(234, 227, 200, 0.45);
   }
-  @media (max-width: 560px) {
+  @container (max-width: 560px) {
     .land-feats { grid-template-columns: 1fr; }
     .land-hero h1 { font-size: 22px; }
   }

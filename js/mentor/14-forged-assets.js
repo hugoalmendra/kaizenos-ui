@@ -204,9 +204,12 @@
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         color: #1a1a1a; background: #ffffff; line-height: 1.5; -webkit-font-smoothing: antialiased;
       }
-      .land-doc { max-width: 760px; margin: 0 auto; }
+      /* The page is the width of the window: the hero bleeds and each
+         section holds its own measure inside it. Capping the document
+         made a landing page read as a document. */
+      .land-doc { width: 100%; }
       .land-hero {
-        text-align: center; padding: 56px 24px 48px;
+        text-align: center; padding: 40px 20px 36px;
         background: linear-gradient(180deg, #faf7ed 0%, #ffffff 100%);
         border-bottom: 1px solid #e8dfc8;
       }
@@ -214,8 +217,11 @@
         display: inline-block; font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase;
         color: #8a6a1c; font-weight: 600; margin-bottom: 16px;
       }
-      .land-hero h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 700; color: #111; margin: 0 0 12px; line-height: 1.15; }
-      .land-tag { font-size: 17px; line-height: 1.55; color: #444; max-width: 520px; margin: 0 auto 28px; }
+      .land-hero h1 {
+        font-size: clamp(28px, 5vw, 44px); font-weight: 700; color: #111;
+        max-width: 900px; margin: 0 auto 12px; line-height: 1.15;
+      }
+      .land-tag { font-size: 17px; line-height: 1.55; color: #444; max-width: 560px; margin: 0 auto 28px; }
       .land-cta {
         display: inline-block; border-radius: 999px; padding: 14px 28px;
         font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-decoration: none;
@@ -224,13 +230,13 @@
         box-shadow: 0 8px 24px rgba(200, 168, 78, 0.35);
       }
       .land-cta:hover { filter: brightness(1.06); }
-      .land-block { padding: 40px 24px; border-bottom: 1px solid #eee; }
+      .land-block { padding: 32px 24px; border-bottom: 1px solid #eee; max-width: 1128px; margin: 0 auto; }
       .land-lbl {
         font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
         color: #8a6a1c; font-weight: 600; margin: 0 0 12px;
       }
-      .land-body { font-size: 16px; line-height: 1.65; color: #333; }
-      .land-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+      .land-body { font-size: 16px; line-height: 1.65; color: #333; max-width: 68ch; }
+      .land-feats { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 8px; }
       .land-feat {
         border: 1px solid #e8dfc8; border-radius: 14px; padding: 18px; background: #faf7ed;
       }
@@ -244,9 +250,14 @@
       .land-stat b { display: block; font-size: 26px; font-weight: 700; color: #8a6a1c; margin-bottom: 4px; }
       .land-stat span { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #666; }
       .land-foot { padding: 28px 24px; text-align: center; font-size: 13px; color: #888; }
-      @media (max-width: 640px) {
-        .land-feats { grid-template-columns: 1fr; }
-        .land-hero { padding: 40px 20px 36px; }
+      @media (min-width: 560px) {
+        .land-feats { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (min-width: 900px) {
+        .land-hero { padding: 72px 32px 64px; }
+        .land-block { padding: 48px 32px; }
+        .land-feats { grid-template-columns: repeat(4, 1fr); }
+        .land-foot { padding: 36px 32px; }
       }
     `;
 

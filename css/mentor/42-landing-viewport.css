@@ -33,6 +33,15 @@
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
   }
 
+  /* In the dock a document is the page and carries no card around it.
+     The phone column is the one case where an edge earns its keep:
+     without it a 390px column reads as a narrow measure rather than
+     as the device it is standing in for. */
+  .fdock-stage .land-stage.is-phone .land-doc {
+    background: linear-gradient(180deg, #0c0a12 0%, #06050a 100%);
+    border: 1px solid rgba(200, 168, 78, 0.2);
+  }
+
   /* On a real phone the panel is already the narrow column, so the
      choice has nothing to offer and the stage is left alone. */
   @media (max-width: 560px) {

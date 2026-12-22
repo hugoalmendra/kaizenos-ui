@@ -1,7 +1,7 @@
   /* ─── The forge shell ─────────────────────────────────────
      Assets are the product, so they get the layout, not a panel in it.
 
-       rail (left)   every asset and how far along it is, always there
+       rail (left)   every asset and how far along it is, from first paint
        the rest      Kaiso, until you open an asset — then the document
 
      An open asset takes the whole screen beside the rail rather than a
@@ -26,7 +26,12 @@
     transform: translateX(-100%);
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  body.active .krail { transform: none; }
+  /* `rail-on` is set by 24-forge-dock.js the moment the rail is built,
+     so the off-screen start below is only the drawer's resting place on
+     a phone. The rail's layout deliberately does not ride on `active`:
+     that class is the awakening, and whether Kaiso is awake has nothing
+     to do with whether the founder can see what is being made. */
+  body.rail-on .krail { transform: none; }
 
   /* The brand mark is fixed at top-left and lands inside the rail, so
      the rail starts under it and the wordmark reads as its masthead.
@@ -107,7 +112,7 @@
     padding: 10px 12px; border-radius: 12px; text-align: left;
     background: rgba(234, 227, 200, 0.025);
   }
-  body.active .krail .kos-indicator { transform: none; }
+  body.rail-on .krail .kos-indicator { transform: none; }
   .krail .kos-indicator .kos-gem { grid-row: 1; }
   .krail .kos-indicator .kos-pillar { grid-column: 2; }
   .krail .kos-indicator .kos-sep { display: none; }
@@ -153,12 +158,12 @@
     color: rgba(234, 227, 200, 0.72); }
   .krail .account-btn:hover .account-btn-lbl { color: var(--gold-bright); }
   /* The menu hung off the top-right corner the button used to be in. */
-  body.active .account-menu {
+  body.rail-on .account-menu {
     top: auto; right: auto; bottom: 68px; left: 12px;
     width: calc(var(--rail-w) - 24px); z-index: 43;
     transform: translateY(8px);
   }
-  body.active .account-menu.open { transform: none; }
+  body.rail-on .account-menu.open { transform: none; }
 
   body.rail-min .krail-top,
   body.rail-min .krail-count,
@@ -177,9 +182,9 @@
      Kaiso is left exactly as it was: full height of whatever space is
      free, and the scribe's own shrink-and-lift still does its job. The
      columns only change where that space starts and ends. */
-  body.active .stage,
-  body.active .chat-window { left: var(--rail-w); }
-  body.active.chat-open .chat-window { border-radius: 22px 22px 0 0; }
+  body.rail-on .stage,
+  body.rail-on .chat-window { left: var(--rail-w); }
+  body.rail-on.chat-open .chat-window { border-radius: 22px 22px 0 0; }
   .stage, .chat-window, .hud-top {
     transition: right 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
                 left 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -418,16 +423,16 @@
   body.asset-open .hud-top { z-index: 42; right: 24px; }
 
   /* ─── Things centred on a window whose middle has moved ── */
-  body.active .ktoast,
-  body.active .caption { left: calc(var(--rail-w) + (100% - var(--rail-w)) / 2); }
-  body.active .caption { width: min(720px, calc(100% - var(--rail-w) - 56px)); }
+  body.rail-on .ktoast,
+  body.rail-on .caption { left: calc(var(--rail-w) + (100% - var(--rail-w)) / 2); }
+  body.rail-on .caption { width: min(720px, calc(100% - var(--rail-w) - 56px)); }
   /* The corner controls would sit under the rail. The quill and the
      caption toggle are a pair, 56px apart, and only the quill was moved
      — which put them on top of each other the moment the rail was
      collapsed and left the caption toggle behind the rail when it was
      not. They move together. */
-  body.active .scroll-toggle { left: calc(var(--rail-w) + 32px); }
-  body.active .caption-toggle { left: calc(var(--rail-w) + 88px); }
+  body.rail-on .scroll-toggle { left: calc(var(--rail-w) + 32px); }
+  body.rail-on .caption-toggle { left: calc(var(--rail-w) + 88px); }
   /* Both belong to Kaiso, so both stand down for a document. */
   body.asset-open .caption-toggle,
   body.account-open .caption-toggle,
@@ -454,19 +459,19 @@
 
   @media (max-width: 900px) {
     .krail-open { display: grid; }
-    body.active .krail-open { opacity: 1; pointer-events: auto; }
+    body.rail-on .krail-open { opacity: 1; pointer-events: auto; }
     body.rail-out .krail-veil { opacity: 1; pointer-events: auto; }
     .krail { width: min(320px, 86vw); z-index: 45; transform: translateX(-100%); }
-    body.active .krail { transform: translateX(-100%); }
-    body.active.rail-out .krail { transform: none; }
+    body.rail-on .krail { transform: translateX(-100%); }
+    body.rail-on.rail-out .krail { transform: none; }
     .krail { padding-top: 20px; }
     /* Nothing is beside anything: Kaiso and an opened asset each take
        the screen, and the drawer comes over the top of whichever. */
-    body.active .stage, body.active .chat-window { left: 0; }
-    body.active .scroll-toggle { left: 32px; }
-    body.active .caption-toggle { left: 88px; }
-    body.active .ktoast, body.active .caption { left: 50%; }
-    body.active .caption { width: min(720px, calc(100vw - 56px)); }
+    body.rail-on .stage, body.rail-on .chat-window { left: 0; }
+    body.rail-on .scroll-toggle { left: 32px; }
+    body.rail-on .caption-toggle { left: 88px; }
+    body.rail-on .ktoast, body.rail-on .caption { left: 50%; }
+    body.rail-on .caption { width: min(720px, calc(100vw - 56px)); }
     .fdock { left: 0; border-left: 0; }
     .fdock-head { padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-right: 68px; gap: 8px; }
     /* The drawer button sits beyond this band's right edge, so the only
@@ -478,7 +483,7 @@
        starts under it. A document filling the screen does not need the
        product's name floating over its title — the drawer carries it. */
     body.asset-open .brand { opacity: 0; transition: opacity 0.25s ease; }
-    body.active .account-menu { left: 12px; width: min(296px, 80vw); z-index: 46; }
+    body.rail-on .account-menu { left: 12px; width: min(296px, 80vw); z-index: 46; }
     body.fdock-read .krail-open { opacity: 0; pointer-events: none; }
     /* These were trimmed for a cramped top-right rail. The drawer is
        not cramped, so they come back. */

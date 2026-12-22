@@ -103,6 +103,21 @@
     document.body.appendChild(rail);
     document.body.appendChild(dock);
 
+    // The rail is here from the first frame, not from the first click.
+    //
+    // Its layout used to ride on `body.active` — the class the sigil
+    // adds when Kaiso wakes. That tied two unrelated things together:
+    // the awakening, which is a moment and should stay one, and the
+    // room the assets live in, which is just the shape of the app. A
+    // founder landing on the page saw a sigil on a starfield and no
+    // sign that the product makes six documents.
+    //
+    // So the shape gets its own class and the ceremony keeps `active`.
+    // Added here rather than in the markup because this module owns the
+    // rail: if it ever bails above, nothing shifts over to make space
+    // for a rail that was never built.
+    document.body.classList.add('rail-on');
+
     const titleEl = dock.querySelector('#fdockTitle');
     const stateEl = dock.querySelector('#fdockState');
     const toolsEl = dock.querySelector('#fdockTools');

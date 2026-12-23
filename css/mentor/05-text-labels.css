@@ -16,14 +16,21 @@
     text-transform: uppercase;
     font-weight: 500;
   }
+  /* The line under the glyph that says what tapping it does. It shares
+     the slot with .kaiso-listening (same -190px): this one is the
+     invitation, that one is the state, and `active` swaps them.
+
+     Not italic, and at 0.72 rather than 0.45. On the first screen a
+     founder ever sees, the sigil is the only way in and this sentence
+     is the only thing that says so — it is the wrong line to whisper. */
   .label-bottom {
     position: absolute;
     bottom: -190px; left: 0; right: 0;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.45em;
-    color: rgba(234, 227, 200, 0.45);
+    color: rgba(234, 227, 200, 0.72);
     text-transform: uppercase;
-    font-style: italic;
+    transition: opacity 0.4s ease;
   }
   .label-bottom .hint {
     display: block;

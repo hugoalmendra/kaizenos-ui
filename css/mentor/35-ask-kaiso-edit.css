@@ -129,12 +129,21 @@
     from { background: rgba(200,168,78,0.18); }
     to   { background: rgba(200,168,78,0.045); }
   }
-  /* Marked in place, so nobody re-reads the document to find what moved. */
+  /* Marked in place, so nobody re-reads the document to find what moved.
+     The tag is injected into whatever a panel calls its title, and those
+     are not all the same colour: the pitch panel's title is .pitch-dur,
+     a solid gold chip. Bright gold on it came out at about 1.1:1 — the
+     word was there and nobody could read it.
+     So the tag stops borrowing the host's ground and brings its own.
+     Dark pill, bright text: 11.8:1 on the gold chip, 12.7:1 on a dark
+     panel. It now needs to know nothing about where it lands. */
   .kedit-tag {
     display: inline-block; margin-left: 8px; vertical-align: middle;
-    font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--gold-bright); border: 1px solid rgba(200,168,78,0.4);
-    border-radius: 999px; padding: 2px 7px;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 600; font-style: normal;
+    color: var(--gold-bright); background: #140e04;
+    border: 1px solid rgba(200,168,78,0.45);
+    border-radius: 999px; padding: 3px 9px;
   }
 
   .kedit-result { display: flex; flex-direction: column; gap: 10px; width: 100%; }

@@ -2,12 +2,21 @@
 <!--
   KaizenOS — Privacy Policy, published by Kaizen Business Mastery LLC.
 
-  Every statement here is a commitment, not a description of intent. Three
+  Every statement here is a commitment, not a description of intent. Five
   in particular are load-bearing and must stay true in the build:
     · voice audio is not stored — streamed, transcribed, discarded
-    · transcripts and documents are never used to train models
+    · nothing you give us trains a model — not transcripts, not the
+      documents you upload, not the ones Kaiso generates
     · analytics run only after the reader has agreed to them
+    · deleting an uploaded document deletes the facts read from it
+    · every fact read from a document is shown with its source, and the
+      founder can hand the question back
   If any of those changes, this file changes first.
+
+  The last two arrived with uploads (KAIZ-223) and are the reason that
+  feature cannot ship until the build honours them. A fact extracted
+  wrongly is worse than one missed: it silences the question that would
+  have caught it, so the source and the way back are the safeguard.
 
   Source of record: legal/ in the kaizenos-ui repository. Edit here, then
   deploy — not the other way round.
@@ -42,7 +51,7 @@
   </div>
 
   <h1>Privacy <span class="accent">Policy</span></h1>
-  <p class="meta">Last updated 18 November 2026 · Effective 18 November 2026</p>
+  <p class="meta">Last updated 30 December 2026 · Effective 30 December 2026</p>
 
 <p class="lede">KaizenOS is a business-mentoring service. You talk with Kaiso, an AI mentor, and
 it turns those conversations into working documents for your venture — an executive
@@ -99,6 +108,13 @@ this policy at <a href="mailto:team@kaizenos.ai">team@kaizenos.ai</a>.</p>
     <td>Generated from your speech during a session, or typed by you.</td>
   </tr>
   <tr>
+    <td><strong>Documents you upload</strong></td>
+    <td>Files you choose to give Kaiso to read — a pitch deck, a cap table, a financial
+        model, anything about your venture — together with the facts it takes from them.
+        Each fact is kept with the passage it was read from and the file it came from.</td>
+    <td>You, when you attach a file.</td>
+  </tr>
+  <tr>
     <td><strong>Generated outputs</strong></td>
     <td>The documents Kaiso forges from your sessions, and any edits you make to them.</td>
     <td>Created by the service from your transcripts and profile.</td>
@@ -124,10 +140,13 @@ this policy at <a href="mailto:team@kaizenos.ai">team@kaizenos.ai</a>.</p>
     <td>You.</td>
   </tr>
 </table>
-<p>Your venture profile and transcripts will often contain commercially sensitive
-information about your business, and may contain personal data about other people —
-co-founders, employees, customers — if you mention them. Please only tell Kaiso what
-you are entitled to share.</p>
+<p>Your venture profile, your transcripts and the documents you upload will often contain
+commercially sensitive information about your business, and may contain personal data about
+other people — co-founders, employees, customers — if you mention them. A file usually
+carries more of it than a conversation does, and carries it whether or not you meant to
+share that part: a cap table names shareholders and what they hold, a team slide names
+people and their roles. Please only tell Kaiso, and only upload, what you are entitled to
+share.</p>
 
 <h2 id="voice"><span class="n">3</span>Your voice, specifically</h2>
 <p>A session is spoken, so the app asks for microphone access. Your voice does more work
@@ -168,7 +187,8 @@ Ours are:</p>
 <table>
   <tr><th>What we do</th><th>Legal basis</th></tr>
   <tr>
-    <td>Run your sessions, generate your documents, keep your account, take payment and provide support.</td>
+    <td>Run your sessions, read the documents you upload and fill in your venture profile
+        from them, generate your documents, keep your account, take payment and provide support.</td>
     <td>Performance of our contract with you.</td>
   </tr>
   <tr>
@@ -193,12 +213,15 @@ Ours are:</p>
     <td>Compliance with our legal obligations.</td>
   </tr>
 </table>
-<p><strong>We do not sell your personal data, and we do not use your transcripts or your
-documents to train AI models</strong> — neither our own nor anyone else's.</p>
+<p><strong>We do not sell your personal data, and we do not use your transcripts, the
+documents you upload, or the documents Kaiso generates to train AI models</strong> — neither
+our own nor anyone else's.</p>
 
 <h2 id="ai"><span class="n">5</span>AI processing</h2>
-<p>The service works by sending your transcript, and the venture profile you gave us, to
-large language models that generate Kaiso's replies and your documents. That means:</p>
+<p>The service works by sending your transcript, the venture profile you gave us, and the
+text of any documents you upload, to large language models that generate Kaiso's replies and
+your documents. A document you upload is read this way so that Kaiso can fill in what it
+already answers and stop asking you for it. That means:</p>
 <ul>
   <li>Your content is transmitted to the AI providers listed in
       <a href="#sharing">section 6</a> so they can produce a response and return it to us.</li>
@@ -207,6 +230,11 @@ large language models that generate Kaiso's replies and your documents. That mea
       a zero-retention or no-training configuration, we use it. Anthropic does not train its
       models on what is sent through its commercial API, and we use Google's paid Gemini API,
       where prompts and responses are not used to improve its models.</li>
+  <li>Facts read out of a document you uploaded are extracted by a machine as well, and can
+      be wrong, incomplete, or a close paraphrase rather than what your file actually says.
+      Every one of them is shown to you with the document and the passage it came from, and
+      you can correct it, or hand the question back to Kaiso so it asks you directly. Nothing
+      read from a document is treated as settled behind your back.</li>
   <li>Kaiso's replies and the documents it produces are generated by a machine. They can be
       wrong, incomplete or out of date. The readiness grade the app shows you is an
       indicative signal, not a valuation, an audit or any form of financial or investment
@@ -221,10 +249,10 @@ under contract, and only for the purposes below.</p>
 <table>
   <tr><th>Provider</th><th>What for</th></tr>
   <tr><td>Clerk</td><td>Accounts and sign-in</td></tr>
-  <tr><td>Amazon Web Services</td><td>Running the service and storing your data</td></tr>
+  <tr><td>Amazon Web Services</td><td>Running the service and storing your data, including the documents you upload</td></tr>
   <tr><td>ElevenLabs</td><td>Hearing you and speaking as Kaiso</td></tr>
-  <tr><td>Anthropic (Claude)</td><td>Generating Kaiso's replies and your documents</td></tr>
-  <tr><td>Google (Gemini)</td><td>Generating Kaiso's replies and your documents</td></tr>
+  <tr><td>Anthropic (Claude)</td><td>Reading the documents you upload, and generating Kaiso's replies and your documents</td></tr>
+  <tr><td>Google (Gemini)</td><td>Reading the documents you upload, and generating Kaiso's replies and your documents</td></tr>
   <tr><td>Stripe</td><td>Card payments on the web</td></tr>
   <tr><td>Apple</td><td>Purchases made inside the iOS app</td></tr>
   <tr><td>Resend</td><td>Sending service and marketing email</td></tr>
@@ -262,10 +290,15 @@ can ask us for a copy of the mechanism we rely on for any particular provider.</
 <h2 id="retention"><span class="n">9</span>How long we keep it</h2>
 <ul>
   <li><strong>Voice audio</strong> — not retained at all.</li>
-  <li><strong>Account, profile, transcripts and documents</strong> — for as long as your
-      account is open. You can delete individual documents at any time. Your transcripts
-      also exist in a copy held by ElevenLabs, and deleting them here means deleting that
-      copy as well.</li>
+  <li><strong>Account, profile, transcripts and generated documents</strong> — for as long
+      as your account is open. You can delete individual documents at any time. Your
+      transcripts also exist in a copy held by ElevenLabs, and deleting them here means
+      deleting that copy as well.</li>
+  <li><strong>Documents you upload</strong> — for as long as your account is open, or until
+      you delete them, whichever comes first. They are yours to remove one at a time.
+      Deleting one deletes the facts Kaiso read from it as well, and the questions those
+      facts answered go back to being asked. They are deleted with your account, on the same
+      terms as everything else below.</li>
   <li><strong>After you close your account</strong> — deleted or irreversibly anonymised
       within 90 days, except where we must keep something longer. That instruction goes to our
       providers too: deleting from KaizenOS and leaving a copy elsewhere would not be
@@ -280,7 +313,8 @@ can ask us for a copy of the mechanism we rely on for any particular provider.</
 <ul>
   <li>give you a copy of the personal data we hold about you;</li>
   <li>correct anything inaccurate;</li>
-  <li>delete your data, including your transcripts and documents;</li>
+  <li>delete your data, including your transcripts, the documents you upload and the
+      ones Kaiso generates;</li>
   <li>restrict or object to how we use it, including objecting to uses based on our
       legitimate interests;</li>
   <li>hand your data to you, or to another provider, in a portable format;</li>

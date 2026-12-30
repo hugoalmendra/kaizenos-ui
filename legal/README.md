@@ -166,8 +166,9 @@ The removal is the substantive part of this change, not the rename:
 ## Claims that must stay true
 
 The policy states plainly that **voice audio is not stored** — streamed,
-transcribed, discarded — and that **transcripts and documents are never
-used to train AI models**. Both are commitments, not descriptions. If the
+transcribed, discarded — and that **nothing you give us trains a model**:
+not transcripts, not the documents you upload, not the ones Kaiso
+generates. Both are commitments, not descriptions. If the
 build ever retains audio or sends content to a provider that trains on
 it, the policy has to change first.
 
@@ -201,3 +202,26 @@ It also names Apple In-App Purchase as the payment path inside the iOS
 app and Stripe on the web, which matches the mobile design: E4 is the
 platform subscription sheet, E8 covers a founder who pays by card on the
 web and should not be charged twice.
+
+Two more arrive with uploaded documents (KAIZ-223), added on 30 December
+2026. The policy now promises that **deleting an uploaded document deletes
+the facts Kaiso read from it**, and that **every fact read from a document
+is shown with the file and the passage it came from, and the founder can
+hand the question back**.
+
+Both were written before the build, which is the right way round, and
+neither is decoration. A fact extracted wrongly does not sit there being
+wrong — it silences the question that would have caught it, and then
+travels into the executive summary and the pitch deck wearing a citation
+to the founder's own file. The source and the way back are the only thing
+standing between a paraphrase and an investor reading it as a quote. The
+known case is the Team text on dev, where a detail changed between the
+file and the extracted fact. Until a document's stored passage is verbatim
+and the UI shows it, these two sentences are promises the build does not
+keep, and uploads cannot ship to production.
+
+AWS already covers storage, so putting uploaded files in S3 needs no new
+sub-processor row — the entry now names the documents explicitly. What it
+does need is encryption at rest, a bucket that is not public, deletion
+that really deletes inside the 90-day commitment, and no document content
+in logs.

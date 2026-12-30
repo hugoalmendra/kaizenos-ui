@@ -1,0 +1,113 @@
+  /* ─── Question context ─────────────────────────────────────────
+     The card that says why Kaiso asked, and how else the question
+     could be put. Three hosts — a scribe message, the live caption on
+     the stage, and a company overview card — sharing one panel.
+
+     The chip is deliberately quiet. It sits under a question the
+     founder may have answered without difficulty, and in that case it
+     should read as available rather than as something to deal with. */
+
+  .qc-chip, .qc-cap-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; padding: 5px 10px 5px 5px; border-radius: 999px;
+    border: 1px solid rgba(200, 168, 78, 0.2); background: transparent;
+    color: rgba(234, 227, 200, 0.5);
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    list-style: none;   /* it is a <summary> in the scribe */
+  }
+  .qc-chip::-webkit-details-marker { display: none; }
+  .qc-chip:hover, .qc-cap-chip:hover {
+    border-color: rgba(200, 168, 78, 0.45);
+    color: rgba(234, 227, 200, 0.82);
+    background: rgba(200, 168, 78, 0.05);
+  }
+  .qc-chip:focus-visible, .qc-cap-chip:focus-visible {
+    outline: 2px solid rgba(232, 200, 112, 0.6); outline-offset: 2px;
+  }
+  .qc-mark {
+    display: grid; place-items: center;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: rgba(200, 168, 78, 0.14); color: var(--gold-bright);
+    font-size: 9px; letter-spacing: 0; font-weight: 600;
+  }
+  .qc-det[open] > .qc-chip {
+    border-color: rgba(232, 200, 112, 0.5);
+    color: #f1e9cf; background: rgba(200, 168, 78, 0.08);
+  }
+
+  /* ── the panel body, wherever it lands ── */
+  .qc-panel-inner { display: grid; gap: 11px; }
+  .qc-sec .qc-lbl {
+    display: block; font-size: 8.5px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.65); margin-bottom: 5px;
+  }
+  .qc-sec p { margin: 0; font-size: 12.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.74); text-wrap: pretty; }
+  .qc-sec ul { margin: 0; padding-left: 15px; }
+  .qc-sec li {
+    font-size: 12.5px; line-height: 1.6; color: rgba(234, 227, 200, 0.74);
+    font-style: italic; margin-bottom: 4px; text-wrap: pretty;
+  }
+  .qc-sec li:last-child { margin-bottom: 0; }
+  .qc-sec li::marker { color: rgba(200, 168, 78, 0.45); }
+
+  /* ── in the scribe ── */
+  .qc-det { margin-top: 2px; }
+  .qc-det > .qc-panel {
+    margin-top: 8px; padding: 13px 15px;
+    border-left: 2px solid rgba(200, 168, 78, 0.3);
+    border-radius: 0 10px 10px 0;
+    background: rgba(200, 168, 78, 0.045);
+    animation: qcIn 0.26s ease both;
+  }
+  @keyframes qcIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  /* ── on the stage ──
+     The caption itself takes no pointer events so it never eats a click
+     meant for the medallion behind it, so the chip has to ask for them
+     back explicitly. */
+  .qc-cap-chip { flex: 0 0 auto; pointer-events: auto; align-self: center; }
+  .caption[data-who="you"] .qc-cap-chip { display: none; }
+
+  .qc-cap-panel {
+    /* bottom and max-height are starting values only: 32-question-context-ui.js
+       measures where the caption band actually is and overwrites both, because
+       the band rides higher on a phone than on a desktop and a fixed guess
+       covered the very question the card explains. */
+    position: fixed; left: 50%; bottom: 164px; transform: translateX(-50%);
+    overflow-y: auto;
+    width: min(520px, calc(100vw - 56px));
+    z-index: 25; pointer-events: auto;
+    padding: 15px 17px 16px; border-radius: 16px;
+    border: 1px solid rgba(200, 168, 78, 0.24);
+    /* Nearly solid, not glass. This is read over the sigil, which at full
+       brightness came straight through a 0.9 ground and laid gold bars
+       across the text. The blur still softens the edge. */
+    background: rgba(8, 6, 15, 0.975);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    text-align: left;
+    animation: qcUp 0.28s ease both;
+  }
+  @keyframes qcUp { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%); } }
+  .qc-cap-head {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+    padding-bottom: 11px; border-bottom: 1px solid rgba(200, 168, 78, 0.14);
+  }
+  .qc-cap-head .qc-lbl {
+    flex: 1; font-size: 12.5px; line-height: 1.5; font-style: italic;
+    color: rgba(234, 227, 200, 0.8); letter-spacing: 0; text-transform: none;
+  }
+  .qc-cap-x {
+    flex: 0 0 auto; font: inherit; font-size: 17px; line-height: 1; cursor: pointer;
+    border: 0; background: transparent; color: rgba(234, 227, 200, 0.45); padding: 0 2px;
+  }
+  .qc-cap-x:hover { color: rgba(234, 227, 200, 0.9); }
+
+  /* ── on a company overview card ── */
+  .co-q + .qc-det { margin: -4px 0 12px 30px; }
+
+  /* The panel slides; the founder may have asked it not to. */
+  @media (prefers-reduced-motion: reduce) {
+    .qc-det > .qc-panel, .qc-cap-panel { animation: none; }
+  }

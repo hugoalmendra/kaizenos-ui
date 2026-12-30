@@ -28,6 +28,10 @@
   .brand-lock.lk-h .lk-art { flex-direction: row; gap: 13px; }
   .brand-lock.lk-v .lk-art { flex-direction: column; gap: 11px; }
   .brand-lock.lk-v { min-height: 142px; }
+  /* Standing on its own the mark is the asset, not a component of one, so
+     it is shown nearer the size a founder will actually judge it at rather
+     than at the size it happens to be beside a wordmark. */
+  .brand-lock.lk-i .brand-mark { width: 46px; height: 46px; }
   .brand-lock.on-dark { background: #08070d; }
   .brand-lock.on-light { background: #f7f4ea; }
   /* the mark is the venture's own, so it takes the venture's colours —

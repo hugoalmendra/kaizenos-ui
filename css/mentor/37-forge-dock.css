@@ -412,6 +412,7 @@
   body.asset-open #ktoast,
   body.asset-open #kready,
   body.asset-open .caption,
+  body.asset-open .qc-cap-panel,
   body.asset-open .session-timer,
   body.asset-open .scroll-toggle,
   body.asset-open .meta,
@@ -424,6 +425,9 @@
 
   /* ─── Things centred on a window whose middle has moved ── */
   body.rail-on .ktoast,
+  /* the question-context panel hangs off the caption, so it is centred on
+     the same moved middle — left at 50% it floats a rail's width out */
+  body.rail-on .qc-cap-panel,
   body.rail-on .caption { left: calc(var(--rail-w) + (100% - var(--rail-w)) / 2); }
   body.rail-on .caption { width: min(720px, calc(100% - var(--rail-w) - 56px)); }
   /* The corner controls would sit under the rail. The quill and the
@@ -438,6 +442,7 @@
   body.account-open .caption-toggle,
   body.account-open .scroll-toggle,
   body.account-open .caption,
+  body.account-open .qc-cap-panel,
   body.account-open .session-timer { opacity: 0; pointer-events: none; }
 
   /* ─── Phone — the rail becomes a drawer ─────────────────
@@ -470,7 +475,8 @@
     body.rail-on .stage, body.rail-on .chat-window { left: 0; }
     body.rail-on .scroll-toggle { left: 32px; }
     body.rail-on .caption-toggle { left: 88px; }
-    body.rail-on .ktoast, body.rail-on .caption { left: 50%; }
+    body.rail-on .ktoast, body.rail-on .caption,
+    body.rail-on .qc-cap-panel { left: 50%; }
     body.rail-on .caption { width: min(720px, calc(100vw - 56px)); }
     .fdock { left: 0; border-left: 0; }
     .fdock-head { padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-right: 68px; gap: 8px; }

@@ -156,8 +156,19 @@
       const isOpen = openKeys.has(k);
       const cls = ['co-card', c ? 'captured' : 'ghost', isOpen ? 'open' : '', ignite ? 'ignite' : ''].filter(Boolean).join(' ');
 
+      /* The same card the scribe and the stage show. An overview card is
+         where a founder reads the interview ahead of time, so the question
+         behind the question belongs here most of all — and nothing has to
+         be written twice, because 31-question-context.js owns the copy. */
+      const KQC = window.KaisoQuestionContext;
+      const ctx = (KQC && KQC.has(k))
+        ? `<details class="qc-det"><summary class="qc-chip"><span class="qc-mark">?</span>Why this</summary>
+           <div class="qc-panel">${KQC.html(k, 'why')}</div></details>`
+        : '';
+
       const inner = c
         ? `<div class="co-q"><span class="co-q-mark">?</span><div><span class="co-q-lbl">Kaiso asked</span><p>${esc(q)}</p></div></div>
+           ${ctx}
            <p class="co-text">${esc(c.text)}</p>
            <div class="co-source">
              <span class="co-source-tag${c.mine ? ' mine' : ''}">${c.mine ? 'Edited by you' : esc(c.source)}</span>
@@ -165,6 +176,7 @@
            </div>
            <div class="co-card-actions"><button class="kbtn" type="button" data-edit="${esc(k)}">Edit</button></div>`
         : `<div class="co-q"><span class="co-q-mark">?</span><div><span class="co-q-lbl">Kaiso will ask</span><p>${esc(q)}</p></div></div>
+           ${ctx}
            <p class="co-ghost-note">Nothing captured yet. Bring it up in your next session and it fills in here.</p>
            <div class="co-card-actions"><button class="kbtn primary" type="button" data-talk="${esc(k)}">Talk about this now</button></div>`;
 

@@ -1,0 +1,331 @@
+<!doctype html>
+<!--
+  KaizenOS — Data Processing Addendum, Kaizen Business Mastery LLC.
+
+  *** DRAFT. NOT PUBLISHED. NOT REVIEWED BY A LAWYER. ***
+
+  Do not copy this file to the marketing site. privacy.html and terms.html
+  went live without review as a deliberate, informed decision (see
+  README.md). This one should not: a DPA is the contract that decides who
+  answers to a regulator, and section 2 below takes a position on whether
+  KaizenOS is a controller or a processor that a lawyer should confirm
+  before anyone relies on it.
+
+  Everything marked [TO CONFIRM] needs an answer from the build or from
+  counsel before this is fit to publish. Annex II in particular describes
+  measures that must be true of production, not of the prototype.
+
+  Written 30 December 2026, prompted by KAIZ-223 (founders upload
+  documents), which is what turns the question in section 2 from
+  theoretical into load-bearing.
+
+  Source of record: legal/ in the kaizenos-ui repository. Edit here, then
+  deploy — not the other way round.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03030a">
+<title>Data Processing Addendum — KaizenOS</title>
+<meta name="description" content="How KaizenOS handles personal data you submit about other people.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="stars-2"></div>
+<div class="stars-3"></div>
+<div class="nebula"></div>
+
+<div class="brand"><img src="kaizenOS.png" alt="KaizenOS"></div>
+
+<main class="stage">
+<article class="doc" id="top">
+<div class="panel">
+
+  <div class="ph">
+    <span class="mark" aria-hidden="true"><svg viewBox="-34 -34 68 68"><g fill="#e8c870"><rect x="-17" y="-19" width="34" height="5" rx="2"/><rect x="-17" y="-2.5" width="34" height="5" rx="2"/><rect x="-17" y="14" width="34" height="5" rx="2"/></g></svg></span>
+    <span class="nm">KaizenOS</span>
+    <span class="badge">Draft — not in force</span>
+  </div>
+
+  <h1>Data Processing <span class="accent">Addendum</span></h1>
+  <p class="meta">Draft of 30 December 2026 · Not published · Not reviewed by a lawyer</p>
+
+<p class="lede">This addendum covers the personal data you give KaizenOS <strong>about other
+people</strong> — the names in a cap table, the team on a slide, the customers in a list, the
+co-founder you describe out loud. For that data you decide what happens and we act on your
+instructions, which the law treats differently from the data about you, and which needs a
+contract of its own. It forms part of the
+<a href="https://kaizenos.ai/terms/">Terms and Conditions</a> between you and
+<strong>Kaizen Business Mastery LLC</strong>, 6825 S 7th St #8208, Phoenix, Arizona 85042,
+United States (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;KaizenOS&rdquo;).</p>
+
+<div class="toc">
+  <span class="lbl">Contents</span>
+  <ol>
+    <li><a href="#applies">When this applies</a></li>
+    <li><a href="#roles">The two roles</a></li>
+    <li><a href="#words">What the words mean</a></li>
+    <li><a href="#instructions">Acting on your instructions</a></li>
+    <li><a href="#people">The people who handle it</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#subprocessors">Sub-processors</a></li>
+    <li><a href="#transfers">International transfers</a></li>
+    <li><a href="#requests">Helping you answer the people concerned</a></li>
+    <li><a href="#breach">If something goes wrong</a></li>
+    <li><a href="#deletion">Deletion and return</a></li>
+    <li><a href="#audit">Showing you we are doing this</a></li>
+    <li><a href="#precedence">Which document wins</a></li>
+    <li><a href="#annex1">Annex I — what is processed</a></li>
+    <li><a href="#annex2">Annex II — how it is protected</a></li>
+    <li><a href="#annex3">Annex III — who else is involved</a></li>
+  </ol>
+</div>
+
+<h2 id="applies"><span class="n">1</span>When this applies</h2>
+<p>This addendum applies automatically, with no signature, wherever you use KaizenOS and
+<strong>submit personal data about someone other than yourself</strong> while the UK GDPR, the
+EU GDPR or an equivalent law applies to you. You do not need to ask us for it or sign it.</p>
+<p>If you need a countersigned copy for your own records, write to
+<a href="mailto:team@kaizenos.ai">team@kaizenos.ai</a> and we will provide one.</p>
+<p>If you only ever talk to Kaiso about yourself and your own work, nothing here is engaged
+and the <a href="https://kaizenos.ai/privacy/">Privacy Policy</a> covers everything.</p>
+
+<h2 id="roles"><span class="n">2</span>The two roles</h2>
+<p>KaizenOS holds two different kinds of personal data and the law treats them differently.
+Being plain about which is which is the whole point of this document.</p>
+<table>
+  <tr><th>The data</th><th>Who decides</th><th>Which document governs</th></tr>
+  <tr>
+    <td><strong>About you.</strong> Your name and email, your sign-in, your billing, your usage,
+        your venture profile, your transcripts and the documents Kaiso generates for you.</td>
+    <td>We do. We decide what is collected and why — we are the
+        <strong>controller</strong>.</td>
+    <td>The <a href="https://kaizenos.ai/privacy/">Privacy Policy</a>.</td>
+  </tr>
+  <tr>
+    <td><strong>About other people.</strong> Personal data relating to your co-founders,
+        employees, shareholders, customers or anyone else, which you put into KaizenOS — most
+        often inside a document you upload, and sometimes in what you say during a session.</td>
+    <td>You do. We only hold it because you gave it to us, and we act on your instructions —
+        you are the <strong>controller</strong> and we are your
+        <strong>processor</strong>.</td>
+    <td>This addendum.</td>
+  </tr>
+</table>
+<p>The second row is why this document exists. Uploading a cap table or a team slide puts
+other people's personal data into our hands in a way that a conversation about your own
+company does not, and at a density a conversation rarely reaches.</p>
+<p><strong>What you are responsible for.</strong> You confirm that you are entitled to give us
+each document you upload and everything you tell us about other people, that you have a lawful
+basis for us to process it, and that you have told those people whatever their law requires
+you to tell them. We cannot know what you were entitled to share, and we do not check.</p>
+
+<h2 id="words"><span class="n">3</span>What the words mean</h2>
+<p><strong>Customer Personal Data</strong> — the personal data in the second row above:
+everything about someone other than you that you submit to KaizenOS.</p>
+<p><strong>Data Protection Law</strong> — the UK GDPR, the EU GDPR, and any other data
+protection law that applies to your use of KaizenOS.</p>
+<p><strong>Controller</strong>, <strong>processor</strong>, <strong>personal data</strong>,
+<strong>processing</strong>, <strong>data subject</strong> and <strong>personal data
+breach</strong> carry the meanings Data Protection Law gives them.</p>
+<p><strong>SCCs</strong> — the Standard Contractual Clauses adopted by the European Commission
+on 4 June 2021, and for the United Kingdom the International Data Transfer Addendum issued by
+the Information Commissioner.</p>
+
+<h2 id="instructions"><span class="n">4</span>Acting on your instructions</h2>
+<p>We process Customer Personal Data only on your documented instructions. Your instructions are
+this addendum, the <a href="https://kaizenos.ai/terms/">Terms</a>, and your use of the product —
+uploading a document is an instruction to read it, fill in the questions it answers and keep it
+until you delete it or close your account.</p>
+<p>We will tell you if we think an instruction breaks Data Protection Law. If we are ever
+required by law to process it some other way, we will tell you before we do unless that law
+forbids us from saying so.</p>
+<p><strong>We do not use Customer Personal Data to train AI models</strong> — not our own and not
+anyone else's — and we do not sell it. The providers in Annex III are held to the same.</p>
+
+<h2 id="people"><span class="n">5</span>The people who handle it</h2>
+<p>Access is limited to the people who need it to run the service, support you or fix a fault.
+Everyone with access is under a binding duty of confidentiality that survives their leaving.</p>
+
+<h2 id="security"><span class="n">6</span>Security</h2>
+<p>We keep the technical and organisational measures in <a href="#annex2">Annex II</a>,
+appropriate to the risk. We may change them as the service changes, but not in a way that
+materially weakens protection.</p>
+
+<h2 id="subprocessors"><span class="n">7</span>Sub-processors</h2>
+<p>You give us general authorisation to use the sub-processors in
+<a href="#annex3">Annex III</a>. Each is engaged under a written contract that imposes the same
+obligations as this addendum, and <strong>we remain fully liable to you for what they do</strong>.</p>
+<p>If we add or replace one, we will give you <strong>[TO CONFIRM — 30 days is the usual
+figure]</strong> notice. If you object on reasonable data protection grounds within that
+period, we will work with you to find an alternative, and if we cannot, you may stop using the
+affected part of the service and we will refund any unused prepaid amount for it.</p>
+<p>To be told when the list changes, write to
+<a href="mailto:team@kaizenos.ai">team@kaizenos.ai</a>.</p>
+
+<h2 id="transfers"><span class="n">8</span>International transfers</h2>
+<p>We are established in the United States and the service is hosted there, so Customer Personal
+Data is processed in the United States and in any other country where a provider in Annex III
+operates.</p>
+<p>Where that is a restricted transfer out of the United Kingdom or the European Economic Area,
+the <strong>SCCs</strong> apply and are incorporated into this addendum, with Module Two
+(controller to processor) between you and us, and Module Three (processor to processor) where we
+pass data to a provider in Annex III. For the United Kingdom the International Data Transfer
+Addendum applies on the same terms. <strong>[TO CONFIRM — counsel to settle the annex
+population for the SCCs, and whether Module Three or Module Two applies at each hop.]</strong></p>
+<p>We rely on the SCCs rather than on any adequacy decision, including the EU–US Data Privacy
+Framework, so that the mechanism does not depend on a decision that could be withdrawn or
+annulled. You can ask us for a copy of the mechanism we rely on for any particular provider.</p>
+
+<h2 id="requests"><span class="n">9</span>Helping you answer the people concerned</h2>
+<p>If someone asks us directly to see, correct or delete personal data you submitted, we will
+not answer them ourselves — we will tell them to ask you, and tell you we did, unless the law
+requires otherwise.</p>
+<p>We will help you answer such requests, taking into account what you can do yourself in the
+product. In practice much of it you can do without us: deleting a document deletes the facts
+Kaiso read from it, and deleting your account deletes everything in it.</p>
+<p>We will also give you reasonable help with data protection impact assessments and with
+consulting a regulator, where you need information only we hold.</p>
+
+<h2 id="breach"><span class="n">10</span>If something goes wrong</h2>
+<p>If we become aware of a personal data breach affecting Customer Personal Data, we will tell
+you <strong>without undue delay</strong>, and in any event within
+<strong>[TO CONFIRM — 48 or 72 hours; 72 matches the regulator deadline you face, 48 gives you
+time to act on it]</strong> of becoming aware. We will tell you what we know, what we are doing
+about it, and what we suggest — and keep telling you as we learn more.</p>
+<p>Telling you is not us admitting fault.</p>
+
+<h2 id="deletion"><span class="n">11</span>Deletion and return</h2>
+<p>You can delete any uploaded document at any time, and deleting one also deletes the facts
+Kaiso read from it. When you close your account, Customer Personal Data is deleted or
+irreversibly anonymised within <strong>90 days</strong>, and that instruction goes to the
+providers in Annex III as well.</p>
+<p>We keep nothing beyond that except where a law requires it, and where it does, this addendum
+keeps applying to whatever is kept for as long as we keep it.</p>
+
+<h2 id="audit"><span class="n">12</span>Showing you we are doing this</h2>
+<p>We will give you the information you reasonably need to show that we are meeting this
+addendum. <strong>[TO CONFIRM — counsel to settle the audit clause. The usual shape is:
+documentation and any third-party reports first; an on-site audit only where that is not
+enough, once a year, on reasonable notice, at your cost, under confidentiality. Without a limit
+of that kind, a single customer can demand an audit at will.]</strong></p>
+
+<h2 id="precedence"><span class="n">13</span>Which document wins</h2>
+<p>Where this addendum and the <a href="https://kaizenos.ai/terms/">Terms</a> conflict on the
+processing of Customer Personal Data, this addendum wins. Where this addendum and the SCCs
+conflict, the SCCs win. Everything else in the Terms stands, including the limits of liability,
+which apply to this addendum as well.</p>
+<p>Questions: <a href="mailto:team@kaizenos.ai">team@kaizenos.ai</a><br>
+Kaizen Business Mastery LLC, 6825 S 7th St #8208, Phoenix, Arizona 85042, United States.</p>
+
+<h2 id="annex1"><span class="n">14</span>Annex I — what is processed</h2>
+<table>
+  <tr><th>Question</th><th>Answer</th></tr>
+  <tr><td><strong>Controller</strong></td><td>You — the customer using KaizenOS.</td></tr>
+  <tr><td><strong>Processor</strong></td><td>Kaizen Business Mastery LLC.</td></tr>
+  <tr>
+    <td><strong>Subject matter</strong></td>
+    <td>Providing KaizenOS: reading the documents you upload, holding what they say, and using
+        it to generate the documents you ask for.</td>
+  </tr>
+  <tr>
+    <td><strong>Duration</strong></td>
+    <td>For as long as your account is open, plus the deletion period in section 11.</td>
+  </tr>
+  <tr>
+    <td><strong>Nature and purpose</strong></td>
+    <td>Storage; text extraction from uploaded files; processing by the AI providers in
+        Annex III to identify which of Kaiso's questions a passage answers; inclusion in the
+        documents Kaiso generates for you.</td>
+  </tr>
+  <tr>
+    <td><strong>Categories of data subject</strong></td>
+    <td>Your co-founders, employees and contractors; your shareholders and investors; your
+        customers and prospects; anyone else named in a document you upload or mentioned in a
+        session.</td>
+  </tr>
+  <tr>
+    <td><strong>Categories of personal data</strong></td>
+    <td>Names and roles; contact details; shareholdings and compensation where a cap table or
+        model contains them; employment and relationship details; anything else you choose to
+        put in a document.</td>
+  </tr>
+  <tr>
+    <td><strong>Special category data</strong></td>
+    <td>None is sought, asked for, or needed. KaizenOS is not designed to process it and you
+        should not upload it. We cannot prevent it appearing in a file you choose to send.</td>
+  </tr>
+  <tr>
+    <td><strong>Frequency</strong></td>
+    <td>Continuous, for as long as you use the service.</td>
+  </tr>
+</table>
+
+<h2 id="annex2"><span class="n">15</span>Annex II — how it is protected</h2>
+<p><strong>[TO CONFIRM — every line here must be true of production before this is published.
+The prototype is not evidence. Fill from the build, delete anything that is not yet true, and
+do not round up.]</strong></p>
+<ul>
+  <li><strong>In transit</strong> — encrypted with TLS wherever it moves, including to every
+      provider in Annex III. <em>[TO CONFIRM — version floor]</em></li>
+  <li><strong>At rest</strong> — encrypted in storage. <em>[TO CONFIRM — including uploaded
+      documents and the extracted facts]</em></li>
+  <li><strong>Access</strong> — limited to those who need it, individually accountable, with
+      multi-factor authentication on the systems that hold it.
+      <em>[TO CONFIRM]</em></li>
+  <li><strong>Separation</strong> — each account's documents and facts are reachable only by
+      that account. <em>[TO CONFIRM]</em></li>
+  <li><strong>Logging</strong> — access and administrative actions are logged.
+      <strong>Document content is never written to a log.</strong> <em>[TO CONFIRM]</em></li>
+  <li><strong>Deletion</strong> — deleting a document removes the file and the facts read from
+      it; closing an account removes everything within 90 days, including at the providers in
+      Annex III. <em>[TO CONFIRM — that the instruction reaches each provider]</em></li>
+  <li><strong>Model providers</strong> — engaged under terms that forbid training on your
+      content, and under a zero-retention or minimum-retention configuration where one is
+      offered.</li>
+  <li><strong>Voice</strong> — audio is streamed, transcribed and discarded. It is not stored
+      by us or by the provider.</li>
+  <li><strong>Staff</strong> — bound by confidentiality that survives their leaving.</li>
+  <li><strong>Resilience and restoration</strong> — <em>[TO CONFIRM — backup and recovery
+      arrangements]</em></li>
+  <li><strong>Testing</strong> — <em>[TO CONFIRM — how the above is reviewed, and how
+      often]</em></li>
+</ul>
+
+<h2 id="annex3"><span class="n">16</span>Annex III — who else is involved</h2>
+<p>These are the sub-processors who may handle Customer Personal Data. They are the providers in
+section 6 of the <a href="https://kaizenos.ai/privacy/">Privacy Policy</a>, minus those who do
+not touch it.</p>
+<table>
+  <tr><th>Provider</th><th>What for</th><th>Where</th></tr>
+  <tr><td>Amazon Web Services</td><td>Running the service and storing your data, including the documents you upload</td><td>United States <em>[TO CONFIRM — region]</em></td></tr>
+  <tr><td>Anthropic (Claude)</td><td>Reading the documents you upload, and generating Kaiso's replies and your documents</td><td>United States</td></tr>
+  <tr><td>Google (Gemini)</td><td>Reading the documents you upload, and generating Kaiso's replies and your documents</td><td>United States</td></tr>
+  <tr><td>ElevenLabs</td><td>Transcribing what you say, where you name someone in a session</td><td>United States <em>[TO CONFIRM]</em></td></tr>
+  <tr><td>Clerk</td><td>Sign-in, where a colleague has an account <em>[TO CONFIRM — whether Clerk ever touches Customer Personal Data as defined here]</em></td><td>United States</td></tr>
+</table>
+<p><strong>Not sub-processors for this purpose.</strong> Stripe and Apple handle payment data
+about <em>you</em>, as controllers in their own right, and do not receive Customer Personal
+Data. Resend sends email to you. PostHog receives diagnostics and analytics, not the contents of
+your documents. The Privacy Policy covers all four.</p>
+
+  <div class="foot">
+    <a href="https://kaizenos.ai/privacy/">Privacy Policy</a>
+    <span class="sep">·</span>
+    <a href="https://kaizenos.ai/terms/">Terms</a>
+    <span class="sep">·</span>
+    <span>Kaizen Business Mastery LLC</span>
+    <a class="top" href="#top">Back to top</a>
+  </div>
+
+</div>
+</article>
+</main>
+
+</body>
+</html>

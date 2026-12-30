@@ -4,6 +4,22 @@ Two self-contained pages for the App Store submission and the web app.
 No build step and no dependencies — five files: `privacy.html`,
 `terms.html`, `style.css`, `kaizenOS.png` and `favicon.png`.
 
+Two more files live here and **are not published**:
+
+| File | What it is | Status |
+| --- | --- | --- |
+| `subprocessors.md` | The evidence behind section 6 of the policy: who processes what, under which contract, with which transfer mechanism. | Internal. Never published. Every row is `TO CONFIRM`. |
+| `dpa.html` | Draft Data Processing Addendum, for when a founder uploads documents containing other people's personal data. | **Draft. Do not deploy.** Needs counsel. |
+
+`dpa.html` is the one exception to how this folder has worked so far.
+`privacy.html` and `terms.html` went live without a lawyer as a deliberate,
+informed decision. A DPA should not: it is the contract that decides who
+answers to a regulator, and its section 2 takes a position on whether
+KaizenOS is a controller or a processor that a lawyer should confirm. It
+carries `noindex` and a "Draft — not in force" badge so that a stray
+deploy is visible rather than silent, but the real protection is not
+copying it.
+
 They wear the same chrome as the rest of KaizenOS: the void background,
 the three star-field layers, the nebula, the fixed wordmark, and the
 gold-hairline panel with the glow across its top edge. The values are

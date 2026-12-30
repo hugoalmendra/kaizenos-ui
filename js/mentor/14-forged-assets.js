@@ -112,7 +112,7 @@
         .brand-head { background: #faf7ed !important; border-bottom: 1px solid #d8c98f !important; }
         .brand-eyebrow, .brand-lbl { color: #8a6a1c !important; }
         .brand-lock { border-color: #d8c98f !important; }
-        .brand-note, .brand-voice-col li { color: #333 !important; }
+        .brand-note, .brand-lockup-note, .brand-voice-col li { color: #333 !important; }
         .brand-swatch, .brand-voice-col, .brand-type-row { border-color: #d8c98f !important; }
         .brand-swatch b, .brand-sample { color: #1a1a1a !important; }
         .brand-sample.body { color: #333 !important; }

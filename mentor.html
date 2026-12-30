@@ -1199,18 +1199,43 @@
     <article class="brand-doc" id="brandPrintable">
       <header class="brand-head">
         <div class="brand-eyebrow">Brand Kit &middot; Starter direction</div>
+        <!-- Two orientations, not one. A founder is asked for a wide mark
+             (site header, email signature, a sponsor slide) and a stacked one
+             (avatar, app icon, merch, anything square) in the same week, and
+             a kit that ships only one of them gets the other improvised by
+             whoever needs it first. Each is shown on both grounds, because
+             the reversed version is where a lockup usually breaks. -->
         <div class="brand-lockups">
-          <div class="brand-lock on-dark">
-            <span class="brand-mark" id="brandMarkDark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
-            <span class="brand-word exec-co">UNSCRIPTED</span>
-            <small>Primary &middot; on studio black</small>
+          <div class="brand-lock lk-h on-dark">
+            <span class="lk-art">
+              <span class="brand-mark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
+              <span class="brand-word exec-co">UNSCRIPTED</span>
+            </span>
+            <small>Horizontal &middot; on studio black</small>
           </div>
-          <div class="brand-lock on-light">
-            <span class="brand-mark" id="brandMarkLight"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
-            <span class="brand-word">UNSCRIPTED</span>
-            <small>Reversed &middot; on paper</small>
+          <div class="brand-lock lk-h on-light">
+            <span class="lk-art">
+              <span class="brand-mark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
+              <span class="brand-word">UNSCRIPTED</span>
+            </span>
+            <small>Horizontal &middot; on paper</small>
+          </div>
+          <div class="brand-lock lk-v on-dark">
+            <span class="lk-art">
+              <span class="brand-mark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
+              <span class="brand-word">UNSCRIPTED</span>
+            </span>
+            <small>Vertical &middot; on studio black</small>
+          </div>
+          <div class="brand-lock lk-v on-light">
+            <span class="lk-art">
+              <span class="brand-mark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="10" y="7" width="4" height="18" rx="2"/><rect x="17" y="3" width="4" height="26" rx="2"/><rect x="24" y="10" width="4" height="12" rx="2"/></svg></span>
+              <span class="brand-word">UNSCRIPTED</span>
+            </span>
+            <small>Vertical &middot; on paper</small>
           </div>
         </div>
+        <p class="brand-lockup-note">Horizontal is the default &mdash; site header, email signature, anywhere there is more width than height. Vertical is for the square slots: avatar, app icon, stamp, merch. Below 96px wide the lockup stops working and the mark runs alone.</p>
       </header>
 
       <section class="brand-block">
@@ -1236,14 +1261,28 @@
         </div>
         <div class="brand-mark-foot">
           <p class="brand-clear"><b>Direction, not a finished logo.</b> Run a trademark clearance check before this goes on anything commercial &mdash; a generated mark can land on one someone already owns, and that is a separate problem from who owns the file.</p>
-          <button class="kbtn" id="brandSvgBtn" type="button">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M12 4v10" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/>
-            </svg>
-            Download SVG
-          </button>
+          <div class="brand-dl">
+            <button class="kbtn" id="brandSvgBtn" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 4v10" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/>
+              </svg>
+              Mark .svg
+            </button>
+            <button class="kbtn" id="brandLockHBtn" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 4v10" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/>
+              </svg>
+              Horizontal .svg
+            </button>
+            <button class="kbtn" id="brandLockVBtn" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 4v10" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke-linecap="round"/>
+              </svg>
+              Vertical .svg
+            </button>
+          </div>
         </div>
-        <p class="brand-note">Wordmark set in the display face at heavy weight, tight tracking, always uppercase &mdash; it is a title card before it is a logo. The mark may run alone; the wordmark may not run without clear space equal to the tallest bar on all sides. Minimum 16px for the mark, 96px wide for the lockup. On the set it is neon, which means it only ever appears in one colour and never on paper.</p>
+        <p class="brand-note">Wordmark set in the display face at heavy weight, always uppercase &mdash; it is a title card before it is a logo. Tight tracking horizontally; opened up in the vertical lockup so the word sits the same width as the mark above it. The mark may run alone; the wordmark may not run without clear space equal to the tallest bar on all sides. Minimum 16px for the mark, 96px wide for either lockup. On the set it is neon, which means it only ever appears in one colour and never on paper.</p>
       </section>
 
       <section class="brand-block">

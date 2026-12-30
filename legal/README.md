@@ -10,6 +10,14 @@ Two more files live here and **are not published**:
 | --- | --- | --- |
 | `subprocessors.md` | The evidence behind section 6 of the policy: who processes what, under which contract, with which transfer mechanism. | Internal. Never published. Every row is `TO CONFIRM`. |
 | `dpa.html` | Draft Data Processing Addendum, for when a founder uploads documents containing other people's personal data. | **Draft. Do not deploy.** Needs counsel. |
+| `terms-dpa-clause.md` | The edits to `terms.html` and `privacy.html` that make the DPA binding, held outside those files on purpose. | **Draft.** Ships in the same deploy as `dpa.html`, never before. |
+
+`terms-dpa-clause.md` is held apart rather than applied because
+`terms.html` is live and byte-identical to what kaizenos.ai serves. A
+clause in it would point at `https://kaizenos.ai/dpa/` before that URL
+exists, and the deploy step here is "copy all five files" — so a routine
+deploy would publish a legal document referring to a 404. Read it with
+`dpa.html`; the two are one review.
 
 `dpa.html` is the one exception to how this folder has worked so far.
 `privacy.html` and `terms.html` went live without a lawyer as a deliberate,

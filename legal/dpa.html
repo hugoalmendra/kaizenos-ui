@@ -2,18 +2,33 @@
 <!--
   KaizenOS — Data Processing Addendum, Kaizen Business Mastery LLC.
 
-  *** DRAFT. NOT PUBLISHED. NOT REVIEWED BY A LAWYER. ***
+  *** DRAFT. NOT YET PUBLISHED. NOT REVIEWED BY A LAWYER. ***
 
-  Do not copy this file to the marketing site. privacy.html and terms.html
-  went live without review as a deliberate, informed decision (see
-  README.md). This one should not: a DPA is the contract that decides who
-  answers to a regulator, and section 2 below takes a position on whether
-  KaizenOS is a controller or a processor that a lawyer should confirm
-  before anyone relies on it.
+  Hugo decided on 30 December 2026 not to take this to a lawyer and to
+  follow standard market terms instead, the same informed call made for
+  privacy.html and terms.html. So the four clauses that were left for
+  counsel now carry the ordinary SaaS defaults, named here so nobody later
+  mistakes them for considered positions:
 
-  Everything marked [TO CONFIRM] needs an answer from the build or from
-  counsel before this is fit to publish. Annex II in particular describes
-  measures that must be true of production, not of the prototype.
+    · 30 days' notice to change a sub-processor (s7)
+    · SCC Module Two outward, Module Three on each onward hop, this
+      document's annexes serving as the SCCs' own, Irish law (s8)
+    · breach notice without undue delay and within 72 hours (s10)
+    · audit once per 12 months, 30 days' notice, customer's cost, with
+      documentation offered first (s12)
+
+  These are defensible because they are what the market does, not because
+  anyone checked them against our facts. The one that is genuinely ours
+  and not standard is SECTION 2, the controller/processor split. It is
+  written the way products that accept user uploads normally write it. If
+  a dispute ever turns on this document, section 2 is where it turns.
+
+  What remains is not legal work. The 13 [TO CONFIRM] markers left are all
+  facts about the build — Annex II describes technical measures that must
+  be true of PRODUCTION, not of the prototype, and uploads are not built
+  yet (KAIZ-223). No lawyer could answer them; Akash can.
+
+  So: not publishable today, and the thing it waits on is the build.
 
   Written 30 December 2026, prompted by KAIZ-223 (founders upload
   documents), which is what turns the question in section 2 from
@@ -161,8 +176,7 @@ materially weakens protection.</p>
 <p>You give us general authorisation to use the sub-processors in
 <a href="#annex3">Annex III</a>. Each is engaged under a written contract that imposes the same
 obligations as this addendum, and <strong>we remain fully liable to you for what they do</strong>.</p>
-<p>If we add or replace one, we will give you <strong>[TO CONFIRM — 30 days is the usual
-figure]</strong> notice. If you object on reasonable data protection grounds within that
+<p>If we add or replace one, we will give you <strong>30 days&rsquo;</strong> notice. If you object on reasonable data protection grounds within that
 period, we will work with you to find an alternative, and if we cannot, you may stop using the
 affected part of the service and we will refund any unused prepaid amount for it.</p>
 <p>To be told when the list changes, write to
@@ -176,8 +190,12 @@ operates.</p>
 the <strong>SCCs</strong> apply and are incorporated into this addendum, with Module Two
 (controller to processor) between you and us, and Module Three (processor to processor) where we
 pass data to a provider in Annex III. For the United Kingdom the International Data Transfer
-Addendum applies on the same terms. <strong>[TO CONFIRM — counsel to settle the annex
-population for the SCCs, and whether Module Three or Module Two applies at each hop.]</strong></p>
+Addendum applies on the same terms.</p>
+<p>Where the SCCs apply, <a href="#annex1">Annex I</a>, <a href="#annex2">Annex II</a> and
+<a href="#annex3">Annex III</a> of this addendum serve as the corresponding annexes to them,
+the optional docking clause does not apply, and the governing law and forum are those of
+Ireland. Module Two governs the transfer between you and us; Module Three governs each onward
+transfer from us to a provider in Annex III.</p>
 <p>We rely on the SCCs rather than on any adequacy decision, including the EU–US Data Privacy
 Framework, so that the mechanism does not depend on a decision that could be withdrawn or
 annulled. You can ask us for a copy of the mechanism we rely on for any particular provider.</p>
@@ -195,8 +213,7 @@ consulting a regulator, where you need information only we hold.</p>
 <h2 id="breach"><span class="n">10</span>If something goes wrong</h2>
 <p>If we become aware of a personal data breach affecting Customer Personal Data, we will tell
 you <strong>without undue delay</strong>, and in any event within
-<strong>[TO CONFIRM — 48 or 72 hours; 72 matches the regulator deadline you face, 48 gives you
-time to act on it]</strong> of becoming aware. We will tell you what we know, what we are doing
+<strong>72 hours</strong> of becoming aware. We will tell you what we know, what we are doing
 about it, and what we suggest — and keep telling you as we learn more.</p>
 <p>Telling you is not us admitting fault.</p>
 
@@ -210,10 +227,13 @@ keeps applying to whatever is kept for as long as we keep it.</p>
 
 <h2 id="audit"><span class="n">12</span>Showing you we are doing this</h2>
 <p>We will give you the information you reasonably need to show that we are meeting this
-addendum. <strong>[TO CONFIRM — counsel to settle the audit clause. The usual shape is:
-documentation and any third-party reports first; an on-site audit only where that is not
-enough, once a year, on reasonable notice, at your cost, under confidentiality. Without a limit
-of that kind, a single customer can demand an audit at will.]</strong></p>
+addendum, starting with our documentation and any third-party reports we hold.</p>
+<p>Where that is genuinely not enough, you may audit us, or appoint an independent auditor who
+is not a competitor of ours, <strong>once in any twelve months</strong>, on
+<strong>30 days&rsquo;</strong> written notice, during business hours, without unreasonable
+disruption, at your cost and under an obligation of confidentiality. You may audit more often
+than that only where a regulator requires it or following a personal data breach affecting
+Customer Personal Data.</p>
 
 <h2 id="precedence"><span class="n">13</span>Which document wins</h2>
 <p>Where this addendum and the <a href="https://kaizenos.ai/terms/">Terms</a> conflict on the
@@ -267,9 +287,11 @@ Kaizen Business Mastery LLC, 6825 S 7th St #8208, Phoenix, Arizona 85042, United
 </table>
 
 <h2 id="annex2"><span class="n">15</span>Annex II — how it is protected</h2>
-<p><strong>[TO CONFIRM — every line here must be true of production before this is published.
-The prototype is not evidence. Fill from the build, delete anything that is not yet true, and
-do not round up.]</strong></p>
+<p><strong>[TO CONFIRM — these are facts about the build, not legal questions. Every line
+must be true of production before this is published; the prototype is not evidence. Fill from
+the build, delete anything that is not yet true, and do not round up. An annex that overstates
+what the system does is the one part of this document that could be read as a false
+statement.]</strong></p>
 <ul>
   <li><strong>In transit</strong> — encrypted with TLS wherever it moves, including to every
       provider in Annex III. <em>[TO CONFIRM — version floor]</em></li>

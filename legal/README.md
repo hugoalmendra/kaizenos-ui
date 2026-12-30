@@ -19,14 +19,60 @@ exists, and the deploy step here is "copy all five files" — so a routine
 deploy would publish a legal document referring to a 404. Read it with
 `dpa.html`; the two are one review.
 
-`dpa.html` is the one exception to how this folder has worked so far.
-`privacy.html` and `terms.html` went live without a lawyer as a deliberate,
-informed decision. A DPA should not: it is the contract that decides who
-answers to a regulator, and its section 2 takes a position on whether
-KaizenOS is a controller or a processor that a lawyer should confirm. It
-carries `noindex` and a "Draft — not in force" badge so that a stray
-deploy is visible rather than silent, but the real protection is not
-copying it.
+### The DPA goes out without a lawyer too — decided 30 December 2026
+
+Hugo decided not to take `dpa.html` to counsel, and to follow standard
+market terms instead. Same call as for `privacy.html` and `terms.html`,
+and the risk is worth naming precisely rather than left implied.
+
+The four clauses that had been left open now carry ordinary SaaS defaults
+— 30 days to change a sub-processor, SCC Module Two outward and Module
+Three onward under Irish law, breach notice within 72 hours, audit once a
+year at the customer's cost. These are defensible because they are what
+the market does, not because anyone checked them against our facts. That
+is a weaker thing, and it is the right trade for clauses this
+standardised: the SCCs are fixed text the Commission publishes and nobody
+may alter, and the body of a DPA is boilerplate.
+
+**Section 2 is the part that is ours.** The controller/processor split is
+the one judgement a template cannot make, and it is written the way
+products that accept user uploads normally write it: controller for the
+founder's own data, processor for the personal data about third parties
+they upload. If a dispute ever turns on this document, it turns there.
+
+What is left is not legal work. The remaining `TO CONFIRM` markers are
+all in Annex II and Annex III and are facts about the build. **Annex II
+must describe production, not the prototype** — an annex that overstates
+what the system does is the one part of this document that reads as a
+false statement, which is the same risk the "Specificity is the risk"
+note above describes. Uploads are not built yet, so the DPA waits on
+KAIZ-223, not on a lawyer.
+
+Until then it keeps `noindex` and the "Draft — not in force" badge, so a
+stray deploy is visible rather than silent. The real protection is still
+not copying it.
+
+### Why this cannot be a US-only document
+
+The thought came up of limiting all this to US law. It is not available,
+for a reason already written down in KAIZ-204:
+
+> GDPR reaches us even though Kaizen Business Mastery LLC is a US company:
+> it applies to offering services to people in the EU and the UK, wherever
+> we are established.
+
+US law has no general equivalent requiring a DPA at all — the CCPA and
+the other state laws require service-provider contract terms, but only
+above revenue and volume thresholds we are nowhere near. So a US-only
+posture would mean no DPA was needed. The only reason this document
+exists is Article 28 of the GDPR, and the GDPR applies by reason of who
+our users are, not where the LLC is registered.
+
+Two further things make the question moot. The published Privacy Policy
+already asserts GDPR rights, SCCs and the UK Addendum, so the commitment
+is live and withdrawing it would be a far larger decision than this one.
+And the only way to genuinely be US-only would be to refuse EU and UK
+founders at the door.
 
 They wear the same chrome as the rest of KaizenOS: the void background,
 the three star-field layers, the nebula, the fixed wordmark, and the

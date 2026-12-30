@@ -122,6 +122,9 @@
         .brand-lock.on-dark { background: #10141c !important; }
         .brand-lock.on-dark .brand-mark { color: #f5f2ea !important; }
         .brand-lock.on-light .brand-mark { color: #10141c !important; }
+        /* after .on-light, or the one-colour rule above would flatten the
+           colour version into the version sitting next to it */
+        .brand-lock.cw-color .brand-mark { color: var(--brand-accent, #FF3D6E) !important; }
         .mo-art { color: #10141c !important; }
         .brand-mark-opt { border-color: #d8c98f !important; background: #fff !important; }
         .brand-mark-opt.sel { background: #faf7ed !important; border-color: #8a6a1c !important; }
@@ -130,8 +133,8 @@
         .brand-mark-foot { background: #fdf3e8 !important; border-color: #d09a5a !important; }
         .brand-clear { color: #333 !important; }
         .brand-clear b { color: #a86a20 !important; }
-        /* the download control is chrome, not part of the document */
-        .brand-mark-foot .kbtn { display: none !important; }
+        /* the download controls are chrome, not part of the document */
+        .brand-mark-foot .kbtn, .brand-cw { display: none !important; }
         .brand-block, .brand-swatch, .brand-voice, .brand-lockups, .brand-mark-opt { break-inside: avoid; page-break-inside: avoid; }
       `,
       pitch: BASE_PRINT + PAGE_A4 + `

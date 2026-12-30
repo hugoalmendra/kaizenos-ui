@@ -15,36 +15,47 @@
     margin: 12px 0 0; font-size: 11.5px; line-height: 1.6;
     color: rgba(234, 227, 200, 0.6);
   }
-  .brand-lockups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .brand-lockups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .brand-lock {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-    border-radius: 12px; padding: 22px 16px; min-height: 118px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+    border-radius: 12px; padding: 18px 12px; min-height: 104px;
     border: 1px solid rgba(200, 168, 78, 0.16);
   }
   /* The lockup proper. It is its own element so the caption underneath can
      stay stacked while the mark and the wordmark change axis: the caption
      is the kit labelling the asset, not part of the asset. */
   .lk-art { display: flex; align-items: center; justify-content: center; }
-  .brand-lock.lk-h .lk-art { flex-direction: row; gap: 13px; }
+  .brand-lock.lk-h .lk-art { flex-direction: row; gap: 10px; }
   .brand-lock.lk-v .lk-art { flex-direction: column; gap: 11px; }
-  .brand-lock.lk-v { min-height: 142px; }
+  .brand-lock.lk-v { min-height: 132px; }
   /* Standing on its own the mark is the asset, not a component of one, so
      it is shown nearer the size a founder will actually judge it at rather
      than at the size it happens to be beside a wordmark. */
-  .brand-lock.lk-i .brand-mark { width: 46px; height: 46px; }
+  .brand-lock.lk-i .brand-mark { width: 40px; height: 40px; }
   .brand-lock.on-dark { background: #08070d; }
   .brand-lock.on-light { background: #f7f4ea; }
   /* the mark is the venture's own, so it takes the venture's colours —
      never Kaiso's gold, which would follow every founder's brand around */
-  .brand-mark { display: block; width: 36px; height: 36px; }
+  .brand-mark { display: block; width: 30px; height: 30px; }
   .brand-mark svg { display: block; width: 100%; height: 100%; }
   .brand-lock.on-dark .brand-mark { color: #f5f2ea; }
   .brand-lock.on-light .brand-mark { color: #10141c; }
-  .brand-word { font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+  /* ── colourways ──
+     The ground classes already carried two of the three: on-light is the
+     one-colour version, on-dark is the reverse. Only the accent needed
+     adding, and it is read from the palette into --brand-accent by
+     18-forge-extras.js rather than written here — this is the venture's
+     colour, and a hex in this file would follow every founder around.
+
+     It has to sit after the on-light rule, not before: same specificity,
+     so whichever is written last wins, and written first it lost silently
+     and the colour version rendered identical to the one beside it. */
+  .brand-lock.cw-color .brand-mark { color: var(--brand-accent, #FF3D6E); }
+  .brand-word { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; }
   /* Opened up under the mark so the word measures about the same width as
      the glyph above it. A stacked lockup set at the horizontal tracking
      reads as a narrow word that happens to sit under a wider mark. */
-  .brand-lock.lk-v .brand-word { font-size: 15px; letter-spacing: 0.14em; }
+  .brand-lock.lk-v .brand-word { font-size: 13px; letter-spacing: 0.12em; }
   .brand-lock.on-dark .brand-word { color: #f5eed4; }
   .brand-lock.on-light .brand-word { color: #1a1a1a; }
   .brand-lock small {
@@ -81,6 +92,16 @@
      shrink below the width of three buttons in a row, or its own
      flex-wrap never gets the chance to fire and the buttons run off
      the side of the panel on a phone. */
+  .brand-cw { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; min-width: 0; }
+  .cw-opt {
+    font: inherit; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+    cursor: pointer; padding: 8px 12px; border-radius: 999px;
+    border: 1px solid rgba(200, 168, 78, 0.22); background: transparent;
+    color: rgba(234, 227, 200, 0.62);
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .cw-opt:hover { border-color: rgba(200, 168, 78, 0.45); color: rgba(234, 227, 200, 0.85); }
+  .cw-opt.sel { border-color: rgba(232, 200, 112, 0.6); background: rgba(200, 168, 78, 0.1); color: #f1e9cf; }
   .brand-dl { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; min-width: 0; }
   .brand-mark-foot .kbtn { flex: 0 0 auto; font-size: 9px; padding: 9px 14px; }
 
@@ -132,8 +153,11 @@
 
   .brand-foot { padding: 16px 26px; text-align: center; font-size: 10px; letter-spacing: 0.06em; color: rgba(234, 227, 200, 0.4); }
 
+  @media (max-width: 760px) {
+    .brand-lockups { grid-template-columns: 1fr; }
+  }
   @media (max-width: 560px) {
-    .brand-lockups, .brand-voice { grid-template-columns: 1fr; }
+    .brand-voice { grid-template-columns: 1fr; }
     .brand-marks { grid-template-columns: 1fr 1fr; }
     .brand-spec { flex-basis: 100%; }
   }

@@ -171,11 +171,73 @@
 
       opts.forEach((btn) => btn.addEventListener('click', () => selectMark(btn)));
 
-      // currentColor only resolves inside a page; a standalone file needs a
-      // real value, so everything here ships in the palette's ink colour.
-      function inkHex() {
-        return (brandDoc.querySelector('.brand-swatch[data-token="hull"]') || {}).dataset?.hex || '#10141C';
+      /* currentColor only resolves inside a page; a standalone file needs a
+         real value, so every colour here is read out of the palette.
+
+         Read by a chain of token names, not one. This looked for `hull`
+         alone, which is the sample kit in store/outputs and not this one —
+         so it missed every time and quietly fell through to a hard-coded
+         #10141C while the palette right below it said #0B0B0F. A kit whose
+         exports use a colour that is not in its own palette is worse than
+         one that fails loudly. */
+      function swatch(tokens, fallback) {
+        for (const t of tokens) {
+          const el = brandDoc.querySelector('.brand-swatch[data-token="' + t + '"]');
+          if (el && el.dataset.hex) return el.dataset.hex;
+        }
+        return fallback;
       }
+      function inkHex() { return swatch(['hull', 'studio', 'ink', 'black'], '#10141C'); }
+      function paperHex() { return swatch(['paper', 'cream', 'bone', 'white'], '#F4F1EA'); }
+      function accentHex() {
+        // Named first; otherwise the second swatch, since every kit leads with
+        // its ground and puts the colour it is known for immediately after.
+        const named = swatch(['neon', 'accent', 'primary', 'brand'], null);
+        if (named) return named;
+        const all = brandDoc.querySelectorAll('.brand-swatch');
+        return (all[1] && all[1].dataset.hex) || '#FF3D6E';
+      }
+
+      /* ── Colourways ──────────────────────────────────────────────
+         Full colour, one colour, reversed. The wordmark stays in ink in
+         the colour version rather than taking the accent too: a word set
+         in a bright accent stops being readable at the size a logo is
+         actually read at, and the colour is the shape's job.
+
+         Reversed is the only one that ships with a ground. A white logo
+         on a transparent background is an invisible file — it looks empty
+         in a file browser, in Slack and in half of every preview pane,
+         and the founder concludes it failed to download. The rect is
+         there to be deleted, and the file says so. */
+      const COLOURWAYS = {
+        color: { name: 'full-colour', label: 'Full colour',
+                 mark: accentHex, word: inkHex, ground: null },
+        mono: { name: 'one-colour', label: 'One colour',
+                mark: inkHex, word: inkHex, ground: null },
+        reverse: { name: 'reversed', label: 'Reversed',
+                   mark: paperHex, word: paperHex, ground: inkHex },
+      };
+      let cwName = 'color';
+      const cw = () => COLOURWAYS[cwName] || COLOURWAYS.color;
+
+      // Padding around the ink in the reversed file only, so the mark is not
+      // flush against the edge of its own ground. A quarter of the mark box,
+      // which is the kit's own clear-space rule at this scale.
+      const REV_PAD = 16;
+
+      const cwOpts = Array.from(brandDoc.querySelectorAll('.cw-opt'));
+      cwOpts.forEach((btn) => btn.addEventListener('click', () => {
+        cwName = btn.dataset.cw || 'color';
+        cwOpts.forEach((o) => {
+          o.classList.toggle('sel', o === btn);
+          o.setAttribute('aria-pressed', o === btn ? 'true' : 'false');
+        });
+        toast(cw().label + ' selected — downloads use it');
+      }));
+
+      // The accent belongs to the venture, so the stylesheet is told what it
+      // is rather than carrying a hex that would follow every founder around.
+      brandDoc.style.setProperty('--brand-accent', accentHex());
       function markBody(svgEl, ink) {
         return svgEl.outerHTML
           .replace(/\s*aria-hidden="true"/g, '')
@@ -251,8 +313,12 @@
         const sel = brandDoc.querySelector('.brand-mark-opt.sel .mo-art svg');
         if (!sel) return null;
         const cfg = LOCK[orient];
+        const way = cw();
         const word = wordMark();
-        const ink = inkHex();
+        const markInk = way.mark();
+        const wordInk = way.word();
+        const ground = way.ground ? way.ground() : null;
+        const pad = ground ? REV_PAD : 0;
         const ls = Math.round(cfg.fs * cfg.track * 100) / 100;
         const m = measureWord(word, cfg.fs, ls);
         let w, h, markX, textX, baseline;
@@ -275,27 +341,43 @@
           h = MARK_BOX + cfg.gap + m.h;
         }
 
-        const scale = 512 / Math.max(w, h);
-        const mark = markBody(sel, ink).replace('<svg ',
-          '<svg x="' + r1(markX) + '" y="0" width="' + MARK_BOX + '" height="' + MARK_BOX + '" ');
+        // The ground, where there is one, is the whole box; the ink is inset
+        // into it, so every colourway draws the same shapes at the same size.
+        const boxW = w + pad * 2;
+        const boxH = h + pad * 2;
+        const scale = 512 / Math.max(boxW, boxH);
+        const mark = markBody(sel, markInk).replace('<svg ',
+          '<svg x="' + r1(markX + pad) + '" y="' + pad + '" width="' + MARK_BOX + '" height="' + MARK_BOX + '" ');
 
         return '<?xml version="1.0" encoding="UTF-8"?>\n'
-          + '<!-- ' + word + ' \u2014 ' + cfg.name + ' lockup, ' + markName + ' mark. -->\n'
-          + '<!-- Direction, not a cleared trademark. Monochrome by design: -->\n'
-          + '<!-- recolour by replacing ' + ink + ' throughout. -->\n'
+          + '<!-- ' + word + ' \u2014 ' + cfg.name + ' lockup, ' + way.name + ', ' + markName + ' mark. -->\n'
+          + '<!-- Direction, not a cleared trademark. -->\n'
+          + colourNote(way, markInk, wordInk, ground)
           + '<!-- The wordmark is live text in the display face. Convert it to -->\n'
           + '<!-- outlines before this file leaves the building, or it falls back -->\n'
           + '<!-- to a system face wherever Bricolage Grotesque is not installed. -->\n'
-          + '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(w * scale) + '"'
-          + ' height="' + Math.round(h * scale) + '" viewBox="0 0 ' + r1(w) + ' ' + r1(h) + '"'
+          + '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(boxW * scale) + '"'
+          + ' height="' + Math.round(boxH * scale) + '" viewBox="0 0 ' + r1(boxW) + ' ' + r1(boxH) + '"'
           + ' role="img" aria-label="' + xml(word) + '">\n'
-          + '  <title>' + xml(word) + ' \u2014 ' + cfg.name + ' lockup</title>\n'
+          + '  <title>' + xml(word) + ' \u2014 ' + cfg.name + ' lockup, ' + way.name + '</title>\n'
+          + (ground ? '  <rect width="' + r1(boxW) + '" height="' + r1(boxH) + '" fill="' + ground + '"/>\n' : '')
           + '  ' + mark + '\n'
-          + '  <text x="' + r1(textX) + '" y="' + r1(baseline) + '" fill="' + ink + '"'
+          + '  <text x="' + r1(textX + pad) + '" y="' + r1(baseline + pad) + '" fill="' + wordInk + '"'
           + ' font-family="' + LOCK_FONT + '"'
           + ' font-size="' + cfg.fs + '" font-weight="700" letter-spacing="' + ls + '">'
           + xml(word) + '</text>\n'
           + '</svg>\n';
+      }
+
+      // Said in the file, because the file is what gets forwarded.
+      function colourNote(way, markInk, wordInk, ground) {
+        if (!ground) {
+          return '<!-- ' + way.label + '. Transparent ground. Recolour by replacing -->\n'
+            + '<!-- ' + markInk + (wordInk === markInk ? '' : ' and ' + wordInk) + '. -->\n';
+        }
+        return '<!-- ' + way.label + ' \u2014 ' + markInk + ' on ' + ground + '. The ground is a -->\n'
+          + '<!-- plain rect so the file is visible on its own; delete it to place -->\n'
+          + '<!-- this on another dark background. -->\n';
       }
 
       function downloadLockup(orient) {
@@ -304,9 +386,10 @@
         const cfg = LOCK[orient];
         const co = ventureName();
         download(svg,
-          'kaiso_logo_' + cfg.name + '_' + slug(co) + '_' + markName + '_' + today() + '.svg',
+          'kaiso_logo_' + cfg.name + '_' + slug(co) + '_' + markName + '_' + cw().name + '_' + today() + '.svg',
           'image/svg+xml');
-        toast(cfg.name === 'horizontal' ? 'Horizontal lockup downloaded' : 'Vertical lockup downloaded');
+        toast((cfg.name === 'horizontal' ? 'Horizontal' : 'Vertical')
+          + ' lockup \u2014 ' + cw().label.toLowerCase());
       }
 
       document.getElementById('brandLockHBtn')?.addEventListener('click', () => downloadLockup('h'));
@@ -316,14 +399,31 @@
         const sel = brandDoc.querySelector('.brand-mark-opt.sel .mo-art svg');
         if (!sel) { toast('Pick a direction first'); return; }
         const co = ventureName();
-        const ink = inkHex();
-        const svg = '<?xml version="1.0" encoding="UTF-8"?>\n'
-          + '<!-- ' + co + ' \u2014 ' + markName + ' mark. Direction, not a cleared trademark. -->\n'
-          + '<!-- Monochrome by design: recolour by replacing ' + ink + '. -->\n'
-          + markBody(sel, ink).replace('<svg ',
+        const way = cw();
+        const markInk = way.mark();
+        const ground = way.ground ? way.ground() : null;
+        // The mark is drawn in a 32 box, so the ground and the inset are
+        // scaled to that rather than to the lockups' 64.
+        const pad = ground ? REV_PAD / 2 : 0;
+        const box = 32 + pad * 2;
+        const art = markBody(sel, markInk)
+          .replace('<svg ', '<svg x="' + pad + '" y="' + pad + '" width="32" height="32" ');
+        const body = ground
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 '
+            + box + ' ' + box + '">\n'
+            + '  <rect width="' + box + '" height="' + box + '" fill="' + ground + '"/>\n'
+            + '  ' + art + '\n</svg>\n'
+          : markBody(sel, markInk).replace('<svg ',
               '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" ') + '\n';
-        download(svg, 'kaiso_mark_' + slug(co) + '_' + markName + '_' + today() + '.svg', 'image/svg+xml');
-        toast('Mark downloaded as SVG');
+        const svg = '<?xml version="1.0" encoding="UTF-8"?>\n'
+          + '<!-- ' + co + ' \u2014 ' + markName + ' mark, ' + way.name + '. -->\n'
+          + '<!-- Direction, not a cleared trademark. -->\n'
+          + colourNote(way, markInk, markInk, ground)
+          + body;
+        download(svg,
+          'kaiso_mark_' + slug(co) + '_' + markName + '_' + way.name + '_' + today() + '.svg',
+          'image/svg+xml');
+        toast('Mark downloaded \u2014 ' + way.label.toLowerCase());
       });
 
       document.getElementById('brandTokensBtn')?.addEventListener('click', () => {
